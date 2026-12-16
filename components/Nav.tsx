@@ -1,7 +1,9 @@
+cd ~/CHIPLAB-PRO-SMGI-BNAU
+cat > components/Nav.tsx << 'EOF'
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useUser } from "@/lib/auth";
+import { usePathname, useRouter } from "next/navigation";
+import { signOut, useUser } from "@/lib/auth";
 
 const links = [
   { href: "/fault-detective", label: "Fault AI" },
@@ -10,13 +12,16 @@ const links = [
   { href: "/components", label: "Components" },
   { href: "/shop", label: "Shop" },
   { href: "/multimeter", label: "Multimeter" },
+  { href: "/pro-course", label: "Pro Course" },
   { href: "/teacher", label: "Teacher" },
-  { href: "/assessment", label: "Assessment" }
+  { href: "/assessment", label: "Assessment" },
 ];
 
 export default function Nav() {
   const path = usePathname();
+  const router = useRouter();
   const { user } = useUser();
+
   return (
     <nav className="nav">
       {links.map((l) => (
@@ -24,9 +29,16 @@ export default function Nav() {
           {l.label}
         </Link>
       ))}
-      <Link href="/login" className={path === "/login" ? "active" : ""}>
-        {user ? "Logout" : "Login"}
-      </Link>
+      {user ? (
+        <button onClick={async () => { await signOut(); router.push("/login"); }}>
+          Logout
+        </button>
+      ) : (
+        <Link href="/login" className={path === "/login" ? "active" : ""}>
+          Login
+        </Link>
+      )}
     </nav>
   );
 }
+EOF
