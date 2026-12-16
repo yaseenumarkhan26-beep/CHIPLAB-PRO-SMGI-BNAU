@@ -1,14 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import AuthGuard from "@/components/AuthGuard";
+import { useUser } from "@/lib/auth";
 
 function ShopInner() {
-  const [tab, setTab] = useState<"customers" | "jobs" | "parts">("customers");
+  const { user, loading } = useUser();
   const [customers, setCustomers] = useState<any[]>([]);
   const [jobs, setJobs] = useState<any[]>([]);
   const [parts, setParts] = useState<any[]>([]);
   const [msg, setMsg] = useState("");
+  const [tab, setTab] = useState<"customers" | "jobs" | "parts">("customers");
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -19,6 +22,7 @@ function ShopInner() {
   const [price, setPrice] = useState("");
 
   async function load() {
+    if (!user) return;
     const [c, j, p] = await Promise.all([
       supabase.from("customers").select("*").order("created_at", { ascending: false }),
       supabase.from("job_cards").select("*").order("created_at", { ascending: false }),
@@ -27,39 +31,49 @@ function ShopInner() {
     setCustomers(c.data ?? []);
     setJobs(j.data ?? []);
     setParts(p.data ?? []);
-    if (c.error || j.error || p.error) {
-      setMsg("Error: " + (c.error?.message || j.error?.message || p.error?.message));
-    }
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [user]);
 
   async function addCustomer() {
-    if (!name) return;
+    if (!name || !user) return;
     const { error } = await supabase.from("customers").insert({ name, phone });
     if (error) setMsg("Error: " + error.message);
     else { setName(""); setPhone(""); setMsg("Customer added ✅"); load(); }
   }
-
   async function addJob() {
-    if (!device || !issue) return;
+    if (!device || !issue || !user) return;
     const { error } = await supabase.from("job_cards").insert({ device_model: device, issue_summary: issue });
     if (error) setMsg("Error: " + error.message);
     else { setDevice(""); setIssue(""); setMsg("Job added ✅"); load(); }
   }
-
   async function addPart() {
-    if (!partName) return;
-    const { error } = await supabase.from("parts_inventory").insert({
-      part_name: partName, quantity: Number(qty) || 0, price: Number(price) || 0
-    });
+    if (!partName || !user) return;
+    const { error } = await supabase.from("parts_inventory").insert({ part_name: partName, quantity: Number(qty) || 0, price: Number(price) || 0 });
     if (error) setMsg("Error: " + error.message);
     else { setPartName(""); setQty(""); setPrice(""); setMsg("Part added ✅"); load(); }
   }
-
   async function del(table: string, id: string) {
     await supabase.from(table).delete().eq("id", id);
     load();
+  }
+
+  if (loading) return <p className="muted">Loading...</p>;
+
+  if (!user) {
+    return (
+      <div>
+        <section className="hero">
+          <span className="tag">Repair Shop Management</span>
+          <h1>Shop</h1>
+        </section>
+        <div className="card">
+          <h3>🔒 Login ज़रूरी है</h3>
+          <p className="muted">Shop management (Customer, Job Card, Parts) use करने के लिए Login करें।</p>
+          <Link href="/login" className="btn primary">Login करें</Link>
+        </div>
+      </div>
+    );
   }
 
   return (
