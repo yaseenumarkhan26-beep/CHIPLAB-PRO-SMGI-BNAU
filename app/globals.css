@@ -1,0 +1,24 @@
+:root{color-scheme:dark;--bg:#07111f;--panel:#101f32;--line:#24415a;--cyan:#27d8e8;--pink:#ff5db1;--muted:#9bb0c4;--green:#73e6a5}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 10% 0%,#12314a 0,transparent 35%),var(--bg);color:#eef7ff;font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}a{text-decoration:none}
+.shell{max-width:1240px;margin:auto;padding:22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:12px 0 20px}
+.brand{font-weight:900;letter-spacing:1px;font-size:23px;color:var(--cyan)}.brand span{color:var(--pink)}
+.nav{display:flex;gap:7px;flex-wrap:wrap}
+.nav button,.nav a,.btn{border:1px solid var(--line);background:#102338;color:#dff8ff;border-radius:10px;padding:10px 13px}
+.nav button.active,.nav a.active,.btn.primary{background:var(--cyan);color:#06121c;border-color:var(--cyan);font-weight:700}
+.hero{padding:38px 0 24px}.hero h1{font-size:clamp(30px,5vw,52px);margin:0 0 10px}
+.muted{color:var(--muted);line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:linear-gradient(145deg,#11243a,#0b192a);border:1px solid var(--line);border-radius:16px;padding:18px}
+.stat{font-size:30px;font-weight:800;color:var(--cyan)}h2{font-size:24px;margin:22px 0 14px}h3{margin:4px 0 10px}
+.tag{font-size:12px;color:var(--cyan);text-transform:uppercase;letter-spacing:1px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spacer{flex:1}
+.lesson{width:100%;text-align:left;color:inherit}.lesson:hover{border-color:var(--cyan)}.lesson p{color:var(--muted);line-height:1.5}
+.field{width:100%;background:#061321;border:1px solid var(--line);color:#fff;border-radius:10px;padding:12px;margin:7px 0}
+.answer{background:#081827;border:1px solid var(--line);padding:12px;border-radius:10px;white-space:pre-wrap;line-height:1.65}
+.meter{height:9px;background:#203449;border-radius:20px;overflow:hidden}.meter>i{display:block;height:100%;background:var(--cyan)}
+.small{font-size:13px;color:var(--muted)}.danger{color:#ffb0c8}.success{color:var(--green)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0;color:var(--muted);font-size:13px}
+@media(max-width:600px){.shell{padding:14px}.nav{width:100%}.nav button,.nav a{flex:1;padding:9px 6px;font-size:12px}}
