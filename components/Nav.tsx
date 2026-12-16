@@ -1,11 +1,7 @@
-      {user ? ( <button onClick={async () 
-        => { await signOut(); 
-        router.push("/login"); 
-        }}>Logout</button>
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { signOut, useUser } from "@/lib/auth";
+import { usePathname } from "next/navigation";
+import { useUser } from "@/lib/auth";
 
 const links = [
   { href: "/fault-detective", label: "Fault AI" },
@@ -20,18 +16,18 @@ const links = [
 
 export default function Nav() {
   const path = usePathname();
-  const router = useRouter();
   const { user } = useUser();
   return (
     <nav className="nav">
       {links.map((l) => (
-        <Link key={l.href} href={l.href} className={path === l.href ? "active" : ""}>{l.label}</Link>
+        <Link key={l.href} href={l.href} className={path === l.href ? "active" : ""}>
+          {l.label}
+        </Link>
       ))}
       {user ? (
-        <button onClick={async () => { await signOut(); router.push("/login"); }}>Logout</button>
+        <Link href="/login" className="active">Logout</Link>
       ) : (
-        <Link href="/login" className={path === "/login" ? "active" : ""}>Login</Link>
+        <Link href="/login">Login</Link>
       )}
     </nav>
   );
-}
