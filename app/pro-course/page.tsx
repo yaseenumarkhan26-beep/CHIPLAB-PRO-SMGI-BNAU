@@ -1,5 +1,3 @@
-cd ~/CHIPLAB-PRO-SMGI-BNAU
-cat > app/pro-course/page.tsx << 'EOF'
 "use client";
 import { useState } from "react";
 import { proModules, ProModule } from "@/data/proCourses";
@@ -126,4 +124,3 @@ function ProCourseInner() {
 export default function ProCoursePage() {
   return <AuthGuard><ProCourseInner /></AuthGuard>;
 }
-EOF
