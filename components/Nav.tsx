@@ -11,7 +11,7 @@ const links = [
   { href: "/shop", label: "Shop" },
   { href: "/multimeter", label: "Multimeter" },
   { href: "/teacher", label: "Teacher" },
-  { href: "/assessment", label: "Assessment" },
+  { href: "/assessment", label: "Assessment" }
 ];
 
 export default function Nav() {
@@ -24,10 +24,9 @@ export default function Nav() {
           {l.label}
         </Link>
       ))}
-      {user ? (
-        <Link href="/login" className="active">Logout</Link>
-      ) : (
-        <Link href="/login">Login</Link>
-      )}
+      <Link href="/login" className={path === "/login" ? "active" : ""}>
+        {user ? "Logout" : "Login"}
+      </Link>
     </nav>
   );
+}
