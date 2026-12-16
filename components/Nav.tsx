@@ -1,5 +1,3 @@
-cd ~/CHIPLAB-PRO-SMGI-BNAU
-cat > components/Nav.tsx << 'EOF'
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -41,4 +39,3 @@ export default function Nav() {
     </nav>
   );
 }
-EOF
