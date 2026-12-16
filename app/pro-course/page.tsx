@@ -1,4 +1,4 @@
-"use client";
+/"use client";
 import { useState } from "react";
 import { proModules, ProModule } from "@/data/proCourses";
 import { ComponentSymbolsSVG, LdoCircuitSVG, BuckConverterSVG, BoardSectionsSVG } from "@/components/CourseDiagrams";
@@ -111,7 +111,18 @@ function ProCourseInner() {
             )}
           </div>
 
-          <div className="row" style={{ marginTop: 16 }}>
+ function shareWhatsApp(m: ProModule) {
+  const groupLink = "https://chat.whatsapp.com/I3QNErr16eOCcZSN5VKiPx";
+  const text =
+    `🎓 ChipLab Pro Course — ${m.title}\n` +
+    `Level: ${m.level}\n\n` +
+    `📖 ${m.theory.join("\n\n")}\n\n` +
+    (m.formula ? `🧮 Formula: ${m.formula}\n\n` : "") +
+    `🛠 Checks:\n${m.checks.map((c, i) => `${i + 1}. ${c}`).join("\n")}\n\n` +
+    `👥 Join our WhatsApp Group:\n${groupLink}\n\n` +
+    `— ChipLab Pro`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+}         <div className="row" style={{ marginTop: 16 }}>
             <button className="btn primary" onClick={() => shareWhatsApp(mod)}>
               📲 WhatsApp पर Share करें
             </button>

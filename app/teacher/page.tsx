@@ -41,7 +41,18 @@ export default function TeacherPage() {
             <ul className="muted">
               {ch.keyPoints.map((k) => <li key={k}>{k}</li>)}
             </ul>
-
+function shareOnWhatsApp() {
+  if (!ch) return;
+  const groupLink = "https://chat.whatsapp.com/I3QNErr16eOCcZSN5VKiPx";
+  const text =
+    `📚 ChipLab Pro — Chapter ${ch.id}: ${ch.title}\n\n` +
+    `📖 Theory: ${ch.theory}\n\n` +
+    `🔑 Key Points:\n${ch.keyPoints.map((k) => "• " + k).join("\n")}\n\n` +
+    `⚠️ Fault Symptoms:\n${ch.faultSymptoms.map((f, i) => `${i + 1}. ${f}`).join("\n")}\n\n` +
+    `👥 Join our WhatsApp Group:\n${groupLink}\n\n` +
+    `— ChipLab Pro`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+}
             <h3>Fault Symptoms</h3>
             <div className="answer">
               {ch.faultSymptoms.map((f, i) => <div key={f}>{i + 1}. {f}</div>)}
