@@ -1,12 +1,36 @@
 import "./globals.css";
 import Nav from "@/components/Nav";
-export const metadata = { title: "ChipLab Pro", description: "Mobile Repair Learning Platform" };
+
+export const metadata = {
+  title: "ChipLab Pro",
+  description: "Mobile Repair Learning Platform — AI Fault Detective, 20 Chapters, UART Log Analyzer, Multimeter Simulator, Pro Course & Repair Shop",
+  manifest: "/manifest.json",
+  themeColor: "#27d8e8",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "ChipLab Pro",
+  },
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="hi"><body><div className="shell">
-      <header className="top"><div className="brand">Chip<span>Lab</span> Pro</div><Nav /></header>
-      {children}
-      <footer>© ChipLab Pro · Safe diagnostic learning</footer>
-    </div></body></html>
+    <html lang="hi">
+      <head>
+        <link rel="manifest" href="/manifest.json" />
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <meta name="theme-color" content="#27d8e8" />
+      </head>
+      <body>
+        <div className="shell">
+          <header className="top">
+            <div className="brand">Chip<span>Lab</span> Pro</div>
+            <Nav />
+          </header>
+          {children}
+          <footer>© ChipLab Pro · Safe diagnostic learning</footer>
+        </div>
+      </body>
+    </html>
   );
 }

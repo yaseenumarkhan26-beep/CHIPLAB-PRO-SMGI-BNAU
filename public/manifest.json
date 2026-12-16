@@ -1,0 +1,18 @@
+{
+  "name": "ChipLab Pro — Mobile Repair Learning",
+  "short_name": "ChipLab Pro",
+  "description": "AI diagnostics, 20 chapters, UART log analyzer, multimeter simulator, Pro course and repair shop management.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050d17",
+  "theme_color": "#27d8e8",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
