@@ -10,6 +10,7 @@ const links = [
   { href: "/components", label: "Components" },
   { href: "/shop", label: "Shop" },
   { href: "/multimeter", label: "Multimeter" },
+  { href: "/uart-analyzer", label: "UART AI" },
   { href: "/pro-course", label: "Pro Course" },
   { href: "/teacher", label: "Teacher" },
   { href: "/assessment", label: "Assessment" },
