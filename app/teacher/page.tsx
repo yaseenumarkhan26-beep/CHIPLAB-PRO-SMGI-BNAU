@@ -1,18 +1,54 @@
 "use client";
+import { useState } from "react";
+import { chapters } from "@/data/chapters";
 import AuthGuard from "@/components/AuthGuard";
 
 export default function TeacherPage() {
+  const [selected, setSelected] = useState<number | null>(null);
+  const ch = chapters.find((c) => c.id === selected);
+
   return (
     <AuthGuard>
       <div>
-        <h1>AI Personal Teacher</h1>
-        <div className="card">
-          <h3>Next Lesson: Resistor</h3>
-          <p className="muted">गलत जवाबों के हिसाब से lesson बदलेगा।</p>
+        <section className="hero">
+          <span className="tag">AI Personal Teacher</span>
+          <h1>Complete Syllabus — 20 Chapters</h1>
+          <p className="muted">Beginner → Advanced · Hindi theory + English terms</p>
+        </section>
+
+        <div className="card" style={{ marginBottom: 16 }}>
+          <h3>All Chapters</h3>
+          <div className="row">
+            {chapters.map((c) => (
+              <button
+                key={c.id}
+                className={selected === c.id ? "btn primary" : "btn"}
+                onClick={() => setSelected(c.id)}
+              >
+                {c.id}. {c.title}
+              </button>
+            ))}
+          </div>
         </div>
+
+        {ch && (
+          <div className="card">
+            <span className="tag">Chapter {ch.id} · {ch.level}</span>
+            <h2>{ch.title}</h2>
+            <p className="muted"><strong>Theory:</strong> {ch.theory}</p>
+
+            <h3>Key Points</h3>
+            <ul className="muted">
+              {ch.keyPoints.map((k) => <li key={k}>{k}</li>)}
+            </ul>
+
+            <h3>Fault Symptoms</h3>
+            <div className="answer">
+              {ch.faultSymptoms.map((f, i) => <div key={f}>{i + 1}. {f}</div>)}
+            </div>
+          </div>
+        )}
       </div>
     </AuthGuard>
   );
 }
-
-
