@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+
+{ href: "/multimeter", label: "Multimeter" },import { usePathname, useRouter } from "next/navigation";
 import { signOut, useUser } from "@/lib/auth";
 
 const links = [
