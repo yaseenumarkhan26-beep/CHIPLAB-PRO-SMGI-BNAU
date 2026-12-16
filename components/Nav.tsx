@@ -1,7 +1,10 @@
+      {user ? ( <button onClick={async () 
+        => { await signOut(); 
+        router.push("/login"); 
+        }}>Logout</button>
 "use client";
 import Link from "next/link";
-
-{ href: "/multimeter", label: "Multimeter" },import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { signOut, useUser } from "@/lib/auth";
 
 const links = [
@@ -10,6 +13,7 @@ const links = [
   { href: "/case-studies", label: "Cases" },
   { href: "/components", label: "Components" },
   { href: "/shop", label: "Shop" },
+  { href: "/multimeter", label: "Multimeter" },
   { href: "/teacher", label: "Teacher" },
   { href: "/assessment", label: "Assessment" },
 ];
