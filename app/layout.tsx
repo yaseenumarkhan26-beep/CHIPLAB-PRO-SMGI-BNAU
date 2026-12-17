@@ -2,8 +2,10 @@ import "./globals.css";
 import Nav from "@/components/Nav";
 import RegisterSW from "@/components/RegisterSW";
 
+const CHANNEL_URL = "https://youtube.com/@al-busketweelz";
+
 export const metadata = {
-  title: "ChipLab Pro",
+  title: "ChipLab Pro by AI Busketweelz",
   description: "Mobile Repair Learning Platform — AI Fault Detective, 20 Chapters, UART Log Analyzer, Multimeter Simulator, Pro Course & Repair Shop",
   manifest: "/manifest.json",
   themeColor: "#27d8e8",
@@ -25,7 +27,31 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <div className="shell">
           <header className="top">
-            <div className="brand">Chip<span>Lab</span> Pro</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <a
+                href={CHANNEL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="AI Busketweelz YouTube Channel"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 6,
+                  padding: "6px 10px",
+                  borderRadius: 10,
+                  border: "1px solid var(--cyan)",
+                  color: "var(--cyan)",
+                  fontWeight: 700,
+                  fontSize: 13,
+                  textDecoration: "none",
+                }}
+              >
+                ▶️ AI Busketweelz
+              </a>
+              <a href="/" className="brand" style={{ textDecoration: "none" }}>
+                Chip<span>Lab</span> Pro
+              </a>
+            </div>
             <Nav />
           </header>
           {children}
@@ -35,8 +61,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <a href="/disclaimer">Disclaimer</a>
               <a href="/privacy">Privacy</a>
               <a href="/pricing">Pricing</a>
+              <a href="/videos">Videos</a>
             </div>
-            © ChipLab Pro · Safe diagnostic learning
+            © ChipLab Pro by AI Busketweelz · Safe diagnostic learning
           </footer>
         </div>
         <RegisterSW />
