@@ -241,3 +241,87 @@ footer{
   .nav button,.nav a{flex:1;padding:9px 6px;font-size:12px}
   .brand{font-size:22px}
 }:root{color-scheme:dark;--bg:#07111f;--panel:#101f32;--line:#24415a;--cyan:#27d8e8;--pink:#ff5db1;--muted:#9bb0c4;--green:#73e6a5}
+
+/* ====== NEW ANIMATIONS & SLIDER UI ====== */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.card, .hero, .answer { animation: fadeSlideUp .45s ease both; }
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, #11243a 25%, #1c3a5c 50%, #11243a 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 12px;
+  min-height: 80px;
+}
+
+/* Horizontal slider bar */
+.slider-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 6px 2px 14px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.slider-row::-webkit-scrollbar { height: 6px; }
+.slider-row::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 10px; }
+.slider-card {
+  min-width: 220px;
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+
+/* Image preview */
+.img-preview {
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  margin-top: 10px;
+}
+
+/* Glow border on focus */
+.upload-zone {
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+  transition: .25s;
+}
+.upload-zone:hover { border-color: var(--cyan); box-shadow: 0 0 18px rgba(39,216,232,.25); }
+
+/* Floating button */
+.floating-btn {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--pink));
+  color: #06121c;
+  font-size: 24px;
+  border: none;
+  box-shadow: 0 0 24px rgba(39,216,232,.5);
+  z-index: 99;
+  transition: .25s;
+}
+.floating-btn:hover { transform: scale(1.08) rotate(6deg); }
+
+/* Pulse dot */
+.pulse-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+  margin-right: 6px;
+  animation: pulse 1.8s infinite;
+}
