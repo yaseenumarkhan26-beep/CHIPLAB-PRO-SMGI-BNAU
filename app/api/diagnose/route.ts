@@ -1,5 +1,19 @@
 import { NextResponse } from "next/server";
 
+const hits: Record<string, { count: number; reset: number }> = {};
+
+function rateLimit(ip: string) {
+  const now = Date.now();
+  const windowMs = 5 * 60 * 1000; // 5 min
+  if (!hits[ip] || hits[ip].reset < now) {
+    hits[ip] = { count: 1, reset: now + windowMs };
+    return true;
+  }
+  if (hits[ip].count >= 15) return false;
+  hits[ip].count++;
+  return true;
+}
+
 function fallback(symptom: string) {
   const s = (symptom || "").toLowerCase();
   if (s.includes("charg"))
@@ -22,39 +36,59 @@ function fallback(symptom: string) {
 }
 
 export async function POST(req: Request) {
-  const { symptom, image } = await req.json();
-  if (!symptom && !image) return NextResponse.json({ error: "Symptom or image required" }, { status: 400 });
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+    req.headers.get("x-real-ip") ||
+    "unknown";
 
-  const key = process.env.OPENAI_API_KEY;
+  if (!rateLimit(ip)) {
+    return NextResponse.json(
+      { error: "Too many requests. 5 मिनट बाद try करें।" },
+      { status: 429 }
+    );
+  }
+
+  const { symptom, image } = await req.json();
+  if (!symptom && !image)
+    return NextResponse.json({ error: "Symptom or image required" }, { status: 400 });
+
+  const key = process.env.GEMINI_API_KEY;
   if (!key) return NextResponse.json(fallback(symptom));
 
-  const content: any[] = [
+  const parts: any[] = [
     {
-      type: "text",
       text:
         `You are a mobile repair diagnostic assistant.\n` +
         `Symptom: "${symptom || "(no text)"}".\n` +
-        `If image is provided, analyze the board components/shorts visually (shorted caps, burnt IC, liquid damage, cold solder).\n` +
-        `Reply ONLY valid JSON: {"likely_causes":[],"safe_checks":[],"warning":""} in Hinglish.\n` +
-        `Rules: NEVER suggest live voltage injection or shorting. Only multimeter/continuity/visual checks.`,
+        `If image provided, analyze board visually (shorted caps, burnt IC, liquid damage).\n` +
+        `Reply ONLY valid JSON with keys: likely_causes (array), safe_checks (array), warning (string).\n` +
+        `Language: Hinglish. Rules: NEVER suggest live voltage injection.`,
     },
   ];
-  if (image) content.push({ type: "image_url", image_url: { url: image } });
+
+  if (image) {
+    const m = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(image);
+    if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+  }
 
   try {
-    const r = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
-        messages: [{ role: "user", content }],
-        response_format: { type: "json_object" },
-        temperature: 0.3,
-      }),
-    });
+    const r = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.3 },
+        }),
+      }
+    );
     if (!r.ok) return NextResponse.json(fallback(symptom));
     const data = await r.json();
-    return NextResponse.json(JSON.parse(data.choices[0].message.content));
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) return NextResponse.json(fallback(symptom));
+    const cleaned = text.replace(/```json|```/g, "").trim();
+    return NextResponse.json(JSON.parse(cleaned));
   } catch {
     return NextResponse.json(fallback(symptom));
   }
