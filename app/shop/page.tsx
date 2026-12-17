@@ -1,3 +1,6 @@
+
+cd ~/CHIPLAB-PRO-SMGI-BNAU
+cat > app/shop/page.tsx << 'EOF'
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -43,6 +46,7 @@ function ShopInner() {
     setCustomers(c.data ?? []);
     setJobs(j.data ?? []);
     setParts(p.data ?? []);
+
     const [cc, jc, pc] = await Promise.all([
       supabase.from("customers").select("*", { count: "exact", head: true }),
       supabase.from("job_cards").select("*", { count: "exact", head: true }),
@@ -75,23 +79,29 @@ function ShopInner() {
 
   async function addCustomer() {
     if (!name || !user) return;
+    const payload = { name, phone, user_id: user.id };
     try {
-      const { error } = await supabase.from("customers").insert({ name, phone });
+      const { error } = await supabase.from("customers").insert(payload);
       if (error) throw error;
       setName(""); setPhone(""); setMsg("Customer added ✅"); load();
     } catch {
-      queueOffline("customer", { name, phone });
+      queueOffline("customer", payload);
       setName(""); setPhone("");
-      setMsg("Offline में save — internet आने पर sync होगा 📴");
+      setMsg("Offline में save 📴");
     }
   }
 
   async function addJob() {
     if (!device || !issue || !user) return;
     const payload = {
-      device_model: device, issue_summary: issue, status: "Received",
-      customer_id: jobCustomer || null, imei: imei || null,
-      amount: Number(amount) || 0, notes: notes || null,
+      device_model: device,
+      issue_summary: issue,
+      status: "Received",
+      customer_id: jobCustomer || null,
+      imei: imei || null,
+      amount: Number(amount) || 0,
+      notes: notes || null,
+      user_id: user.id,
     };
     try {
       const { error } = await supabase.from("job_cards").insert(payload);
@@ -101,13 +111,18 @@ function ShopInner() {
     } catch {
       queueOffline("job", payload);
       setDevice(""); setIssue(""); setImei(""); setAmount(""); setNotes(""); setJobCustomer("");
-      setMsg("Offline में Job save — sync होगा 📴");
+      setMsg("Offline में save 📴");
     }
   }
 
   async function addPart() {
     if (!partName || !user) return;
-    const payload = { part_name: partName, quantity: Number(qty) || 0, price: Number(price) || 0 };
+    const payload = {
+      part_name: partName,
+      quantity: Number(qty) || 0,
+      price: Number(price) || 0,
+      user_id: user.id,
+    };
     try {
       const { error } = await supabase.from("parts_inventory").insert(payload);
       if (error) throw error;
@@ -115,7 +130,7 @@ function ShopInner() {
     } catch {
       queueOffline("part", payload);
       setPartName(""); setQty(""); setPrice("");
-      setMsg("Offline में Part save — sync होगा 📴");
+      setMsg("Offline में save 📴");
     }
   }
 
@@ -167,7 +182,11 @@ function ShopInner() {
 
   const q = search.toLowerCase();
   const fCustomers = customers.filter((c) => c.name?.toLowerCase().includes(q) || c.phone?.includes(q));
-  const fJobs = jobs.filter((j) => j.device_model?.toLowerCase().includes(q) || j.issue_summary?.toLowerCase().includes(q) || j.imei?.includes(q));
+  const fJobs = jobs.filter((j) =>
+    j.device_model?.toLowerCase().includes(q) ||
+    j.issue_summary?.toLowerCase().includes(q) ||
+    j.imei?.includes(q)
+  );
   const fParts = parts.filter((p) => p.part_name?.toLowerCase().includes(q));
 
   const pendingJobs = jobs.filter((j) => j.status !== "Delivered").length;
@@ -194,9 +213,9 @@ function ShopInner() {
       </section>
 
       <div className="grid" style={{ marginBottom: 14 }}>
-        <div className="card"><span className="tag">Total Customers</span><p className="stat">{counts.customers}</p></div>
+        <div className="card"><span className="tag">Customers</span><p className="stat">{counts.customers}</p></div>
+        <div className="card"><span className="tag">Pending Jobs</span><p className="stat">{pendingJobs}</p></div>
         <div className="card"><span className="tag">Total Jobs</span><p className="stat">{counts.jobs}</p></div>
-        <div className="card"><span className="tag">Pending</span><p className="stat">{pendingJobs}</p></div>
         <div className="card"><span className="tag">Parts</span><p className="stat">{counts.parts}</p></div>
       </div>
 
@@ -350,3 +369,4 @@ function ShopInner() {
 export default function ShopPage() {
   return <AuthGuard><ShopInner /></AuthGuard>;
 }
+EOF
