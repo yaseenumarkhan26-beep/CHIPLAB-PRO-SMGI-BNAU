@@ -15,6 +15,7 @@ function FaultInner() {
   const [imageName, setImageName] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [loading, setLoading] = useState(false);
+  const [listening, setListening] = useState(false);
   const [err, setErr] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
@@ -26,6 +27,28 @@ function FaultInner() {
     const reader = new FileReader();
     reader.onload = () => setImage(reader.result as string);
     reader.readAsDataURL(file);
+  }
+
+  function startVoice() {
+    if (typeof window === "undefined") return;
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) {
+      setErr("इस browser में Voice Input support नहीं है (Chrome use करें)।");
+      return;
+    }
+    const rec = new SR();
+    rec.lang = "hi-IN";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = () => { setListening(true); setErr(""); };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => { setListening(false); setErr("Voice सुनने में error आया।"); };
+    rec.onresult = (event: any) => {
+      const text = event.results[0][0].transcript;
+      setSymptom((prev) => (prev ? prev + " " + text : text));
+    };
+    rec.start();
   }
 
   async function analyze() {
@@ -60,14 +83,10 @@ function FaultInner() {
   return (
     <div>
       <section className="hero">
-        <span className="tag">AI Fault Detective · Vision AI</span>
+        <span className="tag">AI Fault Detective · Vision AI + Voice</span>
         <h1>Photo + Problem → AI Diagnosis</h1>
-        <p className="muted">
-          Board की फोटो लगाएँ, या समस्या लिखें — AI संभावित कारण और सुरक्षित checks बताएगा।
-        </p>
-        <p className="small danger">
-          ⚠️ कभी भी live voltage inject न करें — केवल multimeter/continuity checks।
-        </p>
+        <p className="muted">बोलकर या लिखकर समस्या बताएँ, चाहें तो board की photo भी जोड़ें।</p>
+        <p className="small danger">⚠️ कभी live voltage inject न करें — केवल multimeter/continuity checks।</p>
       </section>
 
       <div className="slider-row">
@@ -79,7 +98,7 @@ function FaultInner() {
       </div>
 
       <div className="card" style={{ marginBottom: 14 }}>
-        <h3>1. समस्या लिखें</h3>
+        <h3>1. समस्या लिखें या बोलें 🎤</h3>
         <textarea
           className="field"
           rows={3}
@@ -88,22 +107,27 @@ function FaultInner() {
           onChange={(e) => setSymptom(e.target.value)}
         />
 
+        <div className="row" style={{ marginTop: 8 }}>
+          <button
+            type="button"
+            className={listening ? "btn primary" : "btn"}
+            onClick={startVoice}
+          >
+            {listening ? "🎙️ सुन रहे हैं... (बोलें)" : "🎤 बोलकर लिखें"}
+          </button>
+          {symptom && (
+            <button className="btn" onClick={() => setSymptom("")}>Clear Text</button>
+          )}
+        </div>
+
         <h3 style={{ marginTop: 14 }}>2. Photo जोड़ें (Optional)</h3>
         <div className="upload-zone">
-          <p className="muted" style={{ margin: "0 0 10px" }}>
-            📷 Board की फोटो खींचें या गैलरी से चुनें
-          </p>
+          <p className="muted" style={{ margin: "0 0 10px" }}>📷 Board की फोटो खींचें या गैलरी से चुनें</p>
           <div className="row" style={{ justifyContent: "center" }}>
-            <button className="btn" onClick={() => camRef.current?.click()}>
-              📷 Camera
-            </button>
-            <button className="btn" onClick={() => fileRef.current?.click()}>
-              🖼️ Gallery
-            </button>
+            <button className="btn" onClick={() => camRef.current?.click()}>📷 Camera</button>
+            <button className="btn" onClick={() => fileRef.current?.click()}>🖼️ Gallery</button>
             {image && (
-              <button className="btn" onClick={() => { setImage(null); setImageName(""); }}>
-                ❌ Remove
-              </button>
+              <button className="btn" onClick={() => { setImage(null); setImageName(""); }}>❌ Remove</button>
             )}
           </div>
           <input ref={camRef} type="file" accept="image/*" capture="environment" onChange={pickFile} style={{ display: "none" }} />
@@ -121,11 +145,6 @@ function FaultInner() {
           <button className="btn primary" onClick={analyze} disabled={loading || (!symptom.trim() && !image)}>
             {loading ? "🤖 AI Analyzing..." : "⚡ Analyze with AI"}
           </button>
-          {(symptom || image) && (
-            <button className="btn" onClick={() => { setSymptom(""); setImage(null); setImageName(""); setResult(null); }}>
-              Clear
-            </button>
-          )}
         </div>
       </div>
 
@@ -134,16 +153,12 @@ function FaultInner() {
           <div className="shimmer" />
           <p className="muted" style={{ marginTop: 10 }}>
             <span className="pulse-dot" />
-            AI board photo और symptom analyze कर रहा है...
+            AI analyze कर रहा है...
           </p>
         </div>
       )}
 
-      {err && (
-        <div className="answer danger" style={{ marginTop: 14 }}>
-          ❌ {err}
-        </div>
-      )}
+      {err && <div className="answer danger" style={{ marginTop: 14 }}>❌ {err}</div>}
 
       {result && (
         <div className="card" style={{ marginTop: 14 }}>
@@ -152,19 +167,13 @@ function FaultInner() {
           <ul className="muted">
             {result.likely_causes.map((c) => <li key={c}>{c}</li>)}
           </ul>
-
           <h3>Safe Diagnostic Checks</h3>
           <div className="answer">
             {result.safe_checks.map((s, i) => <div key={s}>{i + 1}. {s}</div>)}
           </div>
-
           <p className="small danger" style={{ marginTop: 10 }}>{result.warning}</p>
-
           <div className="row" style={{ marginTop: 14 }}>
-            <button
-              className="btn"
-              onClick={() => navigator.clipboard?.writeText(JSON.stringify(result, null, 2))}
-            >
+            <button className="btn" onClick={() => navigator.clipboard?.writeText(JSON.stringify(result, null, 2))}>
               📋 Copy Result
             </button>
           </div>
