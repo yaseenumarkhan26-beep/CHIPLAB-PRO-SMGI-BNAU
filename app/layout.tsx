@@ -1,6 +1,7 @@
 import "./globals.css";
 import Nav from "@/components/Nav";
 import RegisterSW from "@/components/RegisterSW";
+import InstallPrompt from "@/components/InstallPrompt";
 
 const CHANNEL_URL = "https://youtube.com/@al-busketweelz";
 
@@ -21,7 +22,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="hi">
       <head>
         <link rel="manifest" href="/manifest.json" />
-        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/icon.png" type="image/png" />
+        <link rel="apple-touch-icon" href="/icon.png" />
         <meta name="theme-color" content="#27d8e8" />
       </head>
       <body>
@@ -56,8 +58,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </header>
           {children}
           <footer style={{ textAlign: "center" }}>
-<link rel="icon" href="/icon.jpg" type="image/jpeg" />
-<link rel="apple-touch-icon" href="/icon.jpg" />
             <div className="row" style={{ justifyContent: "center", marginBottom: 10 }}>
               <a href="/about">About</a>
               <a href="/disclaimer">Disclaimer</a>
@@ -69,6 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </footer>
         </div>
         <RegisterSW />
+        <InstallPrompt />
       </body>
     </html>
   );
