@@ -19,6 +19,7 @@ const links = [
   { href: "/teacher", label: "Teacher" },
   { href: "/assessment", label: "Assessment" },
   { href: "/achievements", label: "🏆 Badges" },
+{ href: "/logs", label: "📜 Logs" },
   { href: "/leaderboard", label: "🏆 Leaderboard" },
   { href: "/videos", label: "🎥 Videos" },
   { href: "/pricing", label: "💳 Pricing" },
@@ -44,6 +45,7 @@ export default function Nav() {
         <Link href="/login" className={path === "/login" ? "active" : ""}>
           Login
         </Link>
+<a href="/logs">Logs</a>
       )}
     </nav>
   );
