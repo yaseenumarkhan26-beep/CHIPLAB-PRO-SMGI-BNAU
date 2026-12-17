@@ -29,17 +29,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Nav />
           </header>
           {children}
-          <footer>© ChipLab Pro · Safe diagnostic learning</footer>
+          <footer style={{ textAlign: "center" }}>
+            <div className="row" style={{ justifyContent: "center", marginBottom: 10 }}>
+              <a href="/about">About</a>
+              <a href="/disclaimer">Disclaimer</a>
+              <a href="/privacy">Privacy</a>
+              <a href="/pricing">Pricing</a>
+            </div>
+            © ChipLab Pro · Safe diagnostic learning
+          </footer>
         </div>
         <RegisterSW />
       </body>
     </html>
-  );}<footer style={{ textAlign: "center" }}>
-  <div className="row" style={{ justifyContent: "center", marginBottom: 10 }}>
-    <a href="/about">About</a>
-    <a href="/disclaimer">Disclaimer</a>
-    <a href="/privacy">Privacy</a>
-    <a href="/pricing">Pricing</a>
-  </div>
-  © ChipLab Pro · Safe diagnostic learning
-</footer>
+  );
+}
