@@ -1,5 +1,3 @@
-
-
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -13,12 +11,13 @@ const links = [
   { href: "/shop", label: "Shop" },
   { href: "/multimeter", label: "Multimeter" },
   { href: "/uart-analyzer", label: "UART AI" },
+  { href: "/practice", label: "🎮 Practice Lab" },
   { href: "/pro-course", label: "Pro Course" },
   { href: "/teacher", label: "Teacher" },
   { href: "/assessment", label: "Assessment" },
-{ href: "/leaderboard", label: "🏆 Leaderboard" },
-{ href: "/pricing", label: "💳 Pricing" },
-{ href: "/practice", label: "🎮 Practice Lab" },
+  { href: "/achievements", label: "🏆 Badges" },
+  { href: "/leaderboard", label: "🏆 Leaderboard" },
+  { href: "/pricing", label: "💳 Pricing" },
 ];
 
 export default function Nav() {
