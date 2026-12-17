@@ -56,6 +56,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </header>
           {children}
           <footer style={{ textAlign: "center" }}>
+<link rel="icon" href="/icon.jpg" type="image/jpeg" />
+<link rel="apple-touch-icon" href="/icon.jpg" />
             <div className="row" style={{ justifyContent: "center", marginBottom: 10 }}>
               <a href="/about">About</a>
               <a href="/disclaimer">Disclaimer</a>

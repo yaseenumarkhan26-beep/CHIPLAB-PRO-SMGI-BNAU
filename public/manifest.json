@@ -1,7 +1,7 @@
 {
-  "name": "ChipLab Pro — Mobile Repair Learning",
+  "name": "ChipLab Pro by AI Busketweelz",
   "short_name": "ChipLab Pro",
-  "description": "AI diagnostics, 20 chapters, UART log analyzer, multimeter simulator, Pro course and repair shop management.",
+  "description": "Mobile Repair Learning & Practice Platform by AI Busketweelz",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#050d17",
@@ -9,9 +9,9 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/icon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]
