@@ -7,6 +7,8 @@ const links = [
   { href: "/fault-detective", label: "Fault AI" },
   { href: "/virtual-board", label: "Virtual Board" },
   { href: "/case-studies", label: "Cases" },
+{ href: "/flashcards", label: "🃏 Flashcards" },
+{ href: "/certificate", label: "📜 Certificate" },
   { href: "/components", label: "Components" },
   { href: "/shop", label: "Shop" },
   { href: "/multimeter", label: "Multimeter" },
