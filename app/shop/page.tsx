@@ -5,18 +5,22 @@ import { supabase } from "@/lib/supabase";
 import AuthGuard from "@/components/AuthGuard";
 import { useUser } from "@/lib/auth";
 
+const STATUSES = ["Received", "Diagnosing", "Repairing", "Waiting Parts", "Ready", "Delivered"];
+
 function ShopInner() {
   const { user, loading } = useUser();
+  const [tab, setTab] = useState<"customers" | "jobs" | "parts">("customers");
   const [customers, setCustomers] = useState<any[]>([]);
   const [jobs, setJobs] = useState<any[]>([]);
   const [parts, setParts] = useState<any[]>([]);
   const [msg, setMsg] = useState("");
-  const [tab, setTab] = useState<"customers" | "jobs" | "parts">("customers");
+  const [search, setSearch] = useState("");
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [device, setDevice] = useState("");
   const [issue, setIssue] = useState("");
+  const [amount, setAmount] = useState("");
   const [partName, setPartName] = useState("");
   const [qty, setQty] = useState("");
   const [price, setPrice] = useState("");
@@ -43,33 +47,45 @@ function ShopInner() {
   }
   async function addJob() {
     if (!device || !issue || !user) return;
-    const { error } = await supabase.from("job_cards").insert({ device_model: device, issue_summary: issue });
+    const { error } = await supabase.from("job_cards").insert({
+      device_model: device, issue_summary: issue, status: "Received",
+    });
     if (error) setMsg("Error: " + error.message);
-    else { setDevice(""); setIssue(""); setMsg("Job added ✅"); load(); }
+    else { setDevice(""); setIssue(""); setAmount(""); setMsg("Job added ✅"); load(); }
   }
   async function addPart() {
     if (!partName || !user) return;
-    const { error } = await supabase.from("parts_inventory").insert({ part_name: partName, quantity: Number(qty) || 0, price: Number(price) || 0 });
+    const { error } = await supabase.from("parts_inventory").insert({
+      part_name: partName, quantity: Number(qty) || 0, price: Number(price) || 0,
+    });
     if (error) setMsg("Error: " + error.message);
     else { setPartName(""); setQty(""); setPrice(""); setMsg("Part added ✅"); load(); }
+  }
+  async function updateStatus(id: string, status: string) {
+    await supabase.from("job_cards").update({ status }).eq("id", id);
+    load();
   }
   async function del(table: string, id: string) {
     await supabase.from(table).delete().eq("id", id);
     load();
   }
 
-  if (loading) return <p className="muted">Loading...</p>;
+  const q = search.toLowerCase();
+  const fCustomers = customers.filter((c) => c.name?.toLowerCase().includes(q) || c.phone?.includes(q));
+  const fJobs = jobs.filter((j) => j.device_model?.toLowerCase().includes(q) || j.issue_summary?.toLowerCase().includes(q));
+  const fParts = parts.filter((p) => p.part_name?.toLowerCase().includes(q));
 
+  const pendingJobs = jobs.filter((j) => j.status !== "Delivered").length;
+  const deliveredJobs = jobs.filter((j) => j.status === "Delivered").length;
+
+  if (loading) return <p className="muted">Loading...</p>;
   if (!user) {
     return (
       <div>
-        <section className="hero">
-          <span className="tag">Repair Shop Management</span>
-          <h1>Shop</h1>
-        </section>
+        <section className="hero"><span className="tag">Repair Shop Management</span><h1>Shop</h1></section>
         <div className="card">
           <h3>🔒 Login ज़रूरी है</h3>
-          <p className="muted">Shop management (Customer, Job Card, Parts) use करने के लिए Login करें।</p>
+          <p className="muted">Shop management use करने के लिए Login करें।</p>
           <Link href="/login" className="btn primary">Login करें</Link>
         </div>
       </div>
@@ -80,22 +96,31 @@ function ShopInner() {
     <div>
       <section className="hero">
         <span className="tag">Repair Shop Management</span>
-        <h1>Shop</h1>
-        <p className="muted">Customer, Job Card aur Parts Inventory manage करें।</p>
+        <h1>Shop Dashboard</h1>
       </section>
+
+      <div className="grid" style={{ marginBottom: 14 }}>
+        <div className="card"><span className="tag">Customers</span><p className="stat">{customers.length}</p></div>
+        <div className="card"><span className="tag">Pending Jobs</span><p className="stat">{pendingJobs}</p></div>
+        <div className="card"><span className="tag">Delivered</span><p className="stat">{deliveredJobs}</p></div>
+        <div className="card"><span className="tag">Parts</span><p className="stat">{parts.length}</p></div>
+      </div>
 
       {msg && <div className="answer" style={{ marginBottom: 12 }}>{msg}</div>}
 
+      <div className="card" style={{ marginBottom: 14 }}>
+        <input
+          className="field"
+          placeholder="🔍 Search customer / job / part..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
       <div className="nav" style={{ marginBottom: 14 }}>
-        <button className={tab === "customers" ? "active" : ""} onClick={() => setTab("customers")}>
-          Customers ({customers.length})
-        </button>
-        <button className={tab === "jobs" ? "active" : ""} onClick={() => setTab("jobs")}>
-          Jobs ({jobs.length})
-        </button>
-        <button className={tab === "parts" ? "active" : ""} onClick={() => setTab("parts")}>
-          Parts ({parts.length})
-        </button>
+        <button className={tab === "customers" ? "active" : ""} onClick={() => setTab("customers")}>Customers ({fCustomers.length})</button>
+        <button className={tab === "jobs" ? "active" : ""} onClick={() => setTab("jobs")}>Jobs ({fJobs.length})</button>
+        <button className={tab === "parts" ? "active" : ""} onClick={() => setTab("parts")}>Parts ({fParts.length})</button>
       </div>
 
       {tab === "customers" && (
@@ -109,12 +134,12 @@ function ShopInner() {
             </div>
           </div>
           <div className="grid">
-            {customers.length === 0 && <p className="muted">अभी कोई customer नहीं है।</p>}
-            {customers.map((c) => (
+            {fCustomers.length === 0 && <p className="muted">कोई customer नहीं मिला।</p>}
+            {fCustomers.map((c) => (
               <div className="card" key={c.id}>
                 <span className="tag">Customer</span>
                 <h3>{c.name}</h3>
-                <p className="muted">{c.phone || "-"}</p>
+                <p className="muted">📞 {c.phone || "-"}</p>
                 <button className="btn" onClick={() => del("customers", c.id)}>Delete</button>
               </div>
             ))}
@@ -133,12 +158,23 @@ function ShopInner() {
             </div>
           </div>
           <div className="grid">
-            {jobs.length === 0 && <p className="muted">अभी कोई job नहीं है।</p>}
-            {jobs.map((j) => (
+            {fJobs.length === 0 && <p className="muted">कोई job नहीं मिला।</p>}
+            {fJobs.map((j) => (
               <div className="card" key={j.id}>
-                <span className="tag">{j.status}</span>
+                <span className="tag" style={{ color: j.status === "Delivered" ? "var(--green)" : "var(--cyan)" }}>
+                  {j.status}
+                </span>
                 <h3>{j.device_model}</h3>
                 <p className="muted">{j.issue_summary}</p>
+
+                <select
+                  className="field"
+                  value={j.status}
+                  onChange={(e) => updateStatus(j.id, e.target.value)}
+                >
+                  {STATUSES.map((s) => <option key={s}>{s}</option>)}
+                </select>
+
                 <button className="btn" onClick={() => del("job_cards", j.id)}>Delete</button>
               </div>
             ))}
@@ -158,8 +194,8 @@ function ShopInner() {
             </div>
           </div>
           <div className="grid">
-            {parts.length === 0 && <p className="muted">अभी कोई part नहीं है।</p>}
-            {parts.map((p) => (
+            {fParts.length === 0 && <p className="muted">कोई part नहीं मिला।</p>}
+            {fParts.map((p) => (
               <div className="card" key={p.id}>
                 <span className="tag">Part</span>
                 <h3>{p.part_name}</h3>
