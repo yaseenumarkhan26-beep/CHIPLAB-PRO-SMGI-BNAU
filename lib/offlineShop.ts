@@ -1,30 +1,61 @@
 "use client";
 
 const KEY = "chiplab_shop_offline_v1";
+const MAX_ITEMS = 100;
 
-export type OfflineCustomer = { name: string; phone: string; created_at: string };
-export type OfflineJob = { device_model: string; issue_summary: string; status: string; created_at: string };
+export type OfflineItem = {
+  id: string;
+  type: "customer" | "job" | "part";
+  data: any;
+  synced: boolean;
+  created_at: string;
+};
 
-export function saveOffline(type: "customer" | "job", data: any) {
+function readStore(): OfflineItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+
+function writeStore(items: OfflineItem[]) {
   if (typeof window === "undefined") return;
-  try {
-    const raw = localStorage.getItem(KEY);
-    const store = raw ? JSON.parse(raw) : { customers: [], jobs: [] };
-    store[type === "customer" ? "customers" : "jobs"].push({ ...data, created_at: new Date().toISOString() });
-    localStorage.setItem(KEY, JSON.stringify(store));
-  } catch {}
+  localStorage.setItem(KEY, JSON.stringify(items.slice(-MAX_ITEMS)));
 }
 
-export function getOffline() {
-  if (typeof window === "undefined") return { customers: [], jobs: [] };
-  try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? JSON.parse(raw) : { customers: [], jobs: [] };
-  } catch {
-    return { customers: [], jobs: [] };
+export function queueOffline(type: "customer" | "job" | "part", data: any) {
+  const items = readStore();
+  items.push({
+    id: "off-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+    type, data, synced: false, created_at: new Date().toISOString(),
+  });
+  writeStore(items);
+}
+
+export function getPendingCount(): number {
+  return readStore().filter((i) => !i.synced).length;
+}
+
+export async function syncOffline(supabase: any): Promise<number> {
+  const items = readStore();
+  let synced = 0;
+  for (const it of items) {
+    if (it.synced) continue;
+    try {
+      let table = "";
+      if (it.type === "customer") table = "customers";
+      else if (it.type === "job") table = "job_cards";
+      else if (it.type === "part") table = "parts_inventory";
+      const { error } = await supabase.from(table).insert(it.data);
+      if (!error) { it.synced = true; synced++; }
+    } catch {}
   }
+  writeStore(items);
+  return synced;
 }
 
-export function clearOffline() {
-  if (typeof window !== "undefined") localStorage.removeItem(KEY);
+export function clearSynced() {
+  const items = readStore().filter((i) => !i.synced);
+  writeStore(items);
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import AuthGuard from "@/components/AuthGuard";
 import { useUser } from "@/lib/auth";
+import { queueOffline, syncOffline, getPendingCount } from "@/lib/offlineShop";
 
 const STATUSES = ["Received", "Diagnosing", "Repairing", "Waiting Parts", "Ready", "Delivered"];
 const PAGE_SIZE = 50;
@@ -42,7 +43,6 @@ function ShopInner() {
     setCustomers(c.data ?? []);
     setJobs(j.data ?? []);
     setParts(p.data ?? []);
-    // Counts
     const [cc, jc, pc] = await Promise.all([
       supabase.from("customers").select("*", { count: "exact", head: true }),
       supabase.from("job_cards").select("*", { count: "exact", head: true }),
@@ -51,36 +51,72 @@ function ShopInner() {
     setCounts({ customers: cc.count ?? 0, jobs: jc.count ?? 0, parts: pc.count ?? 0 });
   }
 
-  useEffect(() => { load(); }, [user, limit]);
+  useEffect(() => {
+    (async () => {
+      if (typeof navigator !== "undefined" && navigator.onLine) {
+        const count = getPendingCount();
+        if (count > 0) {
+          const synced = await syncOffline(supabase);
+          if (synced > 0) setMsg(`${synced} offline entries sync हो गए ✅`);
+        }
+      }
+      load();
+    })();
+
+    const onOnline = async () => {
+      const synced = await syncOffline(supabase);
+      if (synced > 0) { setMsg(`${synced} sync ✅`); load(); }
+    };
+    if (typeof window !== "undefined") window.addEventListener("online", onOnline);
+    return () => {
+      if (typeof window !== "undefined") window.removeEventListener("online", onOnline);
+    };
+  }, [user, limit]);
 
   async function addCustomer() {
     if (!name || !user) return;
-    const { error } = await supabase.from("customers").insert({ name, phone });
-    if (error) setMsg("Error: " + error.message);
-    else { setName(""); setPhone(""); setMsg("Customer added ✅"); load(); }
+    try {
+      const { error } = await supabase.from("customers").insert({ name, phone });
+      if (error) throw error;
+      setName(""); setPhone(""); setMsg("Customer added ✅"); load();
+    } catch {
+      queueOffline("customer", { name, phone });
+      setName(""); setPhone("");
+      setMsg("Offline में save — internet आने पर sync होगा 📴");
+    }
   }
 
   async function addJob() {
     if (!device || !issue || !user) return;
-    const { error } = await supabase.from("job_cards").insert({
+    const payload = {
       device_model: device, issue_summary: issue, status: "Received",
       customer_id: jobCustomer || null, imei: imei || null,
       amount: Number(amount) || 0, notes: notes || null,
-    });
-    if (error) setMsg("Error: " + error.message);
-    else {
+    };
+    try {
+      const { error } = await supabase.from("job_cards").insert(payload);
+      if (error) throw error;
       setDevice(""); setIssue(""); setImei(""); setAmount(""); setNotes(""); setJobCustomer("");
       setMsg("Job added ✅"); load();
+    } catch {
+      queueOffline("job", payload);
+      setDevice(""); setIssue(""); setImei(""); setAmount(""); setNotes(""); setJobCustomer("");
+      setMsg("Offline में Job save — sync होगा 📴");
     }
   }
 
   async function addPart() {
     if (!partName || !user) return;
-    const { error } = await supabase.from("parts_inventory").insert({
-      part_name: partName, quantity: Number(qty) || 0, price: Number(price) || 0,
-    });
-    if (error) setMsg("Error: " + error.message);
-    else { setPartName(""); setQty(""); setPrice(""); setMsg("Part added ✅"); load(); }
+    const payload = { part_name: partName, quantity: Number(qty) || 0, price: Number(price) || 0 };
+    try {
+      const { error } = await supabase.from("parts_inventory").insert(payload);
+      if (error) throw error;
+      setPartName(""); setQty(""); setPrice(""); setMsg("Part added ✅"); load();
+    } catch {
+      queueOffline("part", payload);
+      setPartName(""); setQty(""); setPrice("");
+      setMsg("Offline में Part save — sync होगा 📴");
+    }
   }
 
   async function updateStatus(id: string, status: string) {
@@ -135,7 +171,6 @@ function ShopInner() {
   const fParts = parts.filter((p) => p.part_name?.toLowerCase().includes(q));
 
   const pendingJobs = jobs.filter((j) => j.status !== "Delivered").length;
-  const deliveredJobs = jobs.filter((j) => j.status === "Delivered").length;
 
   if (loading) return <p className="muted">Loading...</p>;
   if (!user) {
