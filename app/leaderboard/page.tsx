@@ -27,17 +27,10 @@ function LeaderboardInner() {
       <section className="hero">
         <span className="tag">Community Leaderboard</span>
         <h1>🏆 Top Technicians</h1>
-        <p className="muted">IQ Check में सबसे ज़्यादा सही जवाब देने वाले technicians की list।</p>
+        <p className="muted">IQ Check में सबसे ज़्यादा सही जवाब देने वाले technicians।</p>
       </section>
 
       <div className="card">
-        <div className="row" style={{ marginBottom: 10 }}>
-          <span className="tag">Rank</span>
-          <span className="tag">User</span>
-          <span className="tag">Correct</span>
-          <span className="tag">Accuracy</span>
-        </div>
-
         {loading && <p className="muted">Loading...</p>}
         {!loading && rows.length === 0 && (
           <p className="muted">अभी कोई data नहीं — पहला quiz attempt करके list में आएँ!</p>
@@ -57,10 +50,10 @@ function LeaderboardInner() {
               }}
             >
               <span>
-                {i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`} {r.user_id.slice(0, 8)}
+                {i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`} {String(r.user_id).slice(0, 8)}
                 {isMe && " (You)"}
               </span>
-              <span>{r.correct_answers}</span>
+              <span>✅ {r.correct_answers}</span>
               <span>{r.accuracy}%</span>
             </div>
           );
