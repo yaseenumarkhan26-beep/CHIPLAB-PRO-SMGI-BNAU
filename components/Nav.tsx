@@ -45,7 +45,6 @@ export default function Nav() {
         <Link href="/login" className={path === "/login" ? "active" : ""}>
           Login
         </Link>
-<a href="/logs">Logs</a>
       )}
     </nav>
   );

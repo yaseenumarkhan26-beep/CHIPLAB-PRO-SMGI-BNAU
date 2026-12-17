@@ -1,6 +1,3 @@
-
-cd ~/CHIPLAB-PRO-SMGI-BNAU
-cat > app/shop/page.tsx << 'EOF'
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -369,4 +366,3 @@ function ShopInner() {
 export default function ShopPage() {
   return <AuthGuard><ShopInner /></AuthGuard>;
 }
-EOF
