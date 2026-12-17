@@ -18,6 +18,7 @@ const links = [
   { href: "/assessment", label: "Assessment" },
 { href: "/leaderboard", label: "🏆 Leaderboard" },
 { href: "/pricing", label: "💳 Pricing" },
+{ href: "/practice", label: "🎮 Practice Lab" },
 ];
 
 export default function Nav() {
