@@ -5,6 +5,7 @@ import { signOut, useUser } from "@/lib/auth";
 
 const links = [
   { href: "/fault-detective", label: "Fault AI" },
+{ href: "/search", label: "🔍 Search" },
   { href: "/virtual-board", label: "Virtual Board" },
   { href: "/case-studies", label: "Cases" },
   { href: "/flashcards", label: "🃏 Flashcards" },
