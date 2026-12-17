@@ -1,5 +1,6 @@
 import "./globals.css";
 import Nav from "@/components/Nav";
+import RegisterSW from "@/components/RegisterSW";
 
 export const metadata = {
   title: "ChipLab Pro",
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
           <footer>© ChipLab Pro · Safe diagnostic learning</footer>
         </div>
+        <RegisterSW />
       </body>
     </html>
   );

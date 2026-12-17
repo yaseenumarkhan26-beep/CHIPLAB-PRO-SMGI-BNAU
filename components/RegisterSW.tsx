@@ -1,0 +1,15 @@
+"use client";
+import { useEffect } from "react";
+
+export default function RegisterSW() {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("/sw.js")
+        .then(() => console.log("✅ Service Worker registered"))
+        .catch((err) => console.log("SW error", err));
+    }
+  }, []);
+  return null;
+}
