@@ -16,6 +16,7 @@ const links = [
   { href: "/practice", label: "🎮 Practice Lab" },
   { href: "/pro-course", label: "Pro Course" },
   { href: "/teacher", label: "Teacher" },
+{ href: "/boardview", label: "🔍 Boardview" },
   { href: "/assessment", label: "Assessment" },
   { href: "/achievements", label: "🏆 Badges" },
   { href: "/leaderboard", label: "🏆 Leaderboard" },

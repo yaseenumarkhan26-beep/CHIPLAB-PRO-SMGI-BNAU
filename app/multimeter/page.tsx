@@ -1,157 +1,139 @@
 "use client";
 import { useState } from "react";
-import AuthGuard from "@/components/AuthGuard";
 
-type Mode = "voltage" | "continuity" | "diode" | "resistance";
+type Mode = "voltage" | "continuity" | "diode";
 
-type TestPoint = {
-  id: string;
-  label: string;
-  expectedVoltage: string;
-  continuity: boolean;
-  diodeDrop: string;
-  resistance: string;
-  tip: string;
+type Fault = {
+  name: string;
+  symptom: string;
+  readings: Record<string, Record<Mode, string>>;
+  answer: string;
+  explanation: string;
 };
 
-const testPoints: TestPoint[] = [
-  { id: "vbus", label: "VBUS 5V", expectedVoltage: "5.02V", continuity: false, diodeDrop: "0.45V", resistance: "OL", tip: "Charging port से आने वाला 5V input है।" },
-  { id: "vbat", label: "Battery VBAT", expectedVoltage: "3.85V", continuity: false, diodeDrop: "0.38V", resistance: "OL", tip: "Battery का main voltage। 3.5V से कम हो तो battery weak।" },
-  { id: "vph", label: "VPH_PWR", expectedVoltage: "3.80V", continuity: false, diodeDrop: "0.42V", resistance: "OL", tip: "PMIC से आने वाला main power rail।" },
-  { id: "gnd", label: "Ground (GND)", expectedVoltage: "0.00V", continuity: true, diodeDrop: "0.00V", resistance: "0.1Ω", tip: "Black probe हमेशा GND पर रखें।" },
-  { id: "short", label: "Short Test Point", expectedVoltage: "0.00V", continuity: true, diodeDrop: "0.00V", resistance: "0.2Ω", tip: "⚠️ Short to ground! Trace करें।" },
-  { id: "fuse", label: "Fuse", expectedVoltage: "5.00V", continuity: true, diodeDrop: "OL", resistance: "0.3Ω", tip: "Fuse में continuity होना चाहिए।" },
-  { id: "diode", label: "Diode TP", expectedVoltage: "0.60V", continuity: false, diodeDrop: "0.62V", resistance: "OL", tip: "Diode forward drop ~0.6V।" },
-  { id: "coil", label: "Coil / Inductor", expectedVoltage: "0.01V", continuity: true, diodeDrop: "0.05V", resistance: "0.4Ω", tip: "Coil की continuity होनी चाहिए।" },
+const faults: Fault[] = [
+  {
+    name: "Fuse Blown",
+    symptom: "Phone charging नहीं हो रही। VBUS port पर 5V है।",
+    answer: "Fuse Open",
+    explanation: "VBUS पर 5V है पर Fuse output 0V — Fuse blown है।",
+    readings: {
+      "VBUS TP": { voltage: "5.00V", continuity: "No beep", diode: "0.45V" },
+      "Fuse Out": { voltage: "0.00V", continuity: "No beep", diode: "OL" },
+      "VBAT": { voltage: "3.75V", continuity: "No beep", diode: "0.38V" },
+      "GND": { voltage: "0.00V", continuity: "Beep 🔔", diode: "0.00V" },
+    },
+  },
+  {
+    name: "PMIC 1.8V Short",
+    symptom: "Dead Boot — power on नहीं हो रहा, board गर्म है।",
+    answer: "PMIC 1.8V Short",
+    explanation: "1.8V rail पर continuity beep = short to ground। Boot fail।",
+    readings: {
+      "VBAT": { voltage: "3.80V", continuity: "No beep", diode: "0.38V" },
+      "VPH_PWR": { voltage: "3.78V", continuity: "No beep", diode: "0.42V" },
+      "PMIC 1.8V": { voltage: "0.00V", continuity: "Beep 🔔", diode: "0.00V" },
+      "GND": { voltage: "0.00V", continuity: "Beep 🔔", diode: "0.00V" },
+    },
+  },
+  {
+    name: "Charging IC Fault",
+    symptom: "Slow charging — current नहीं आ रहा।",
+    answer: "Charging IC Fault",
+    explanation: "VBUS और Battery OK हैं पर Charging IC output 0V।",
+    readings: {
+      "VBUS": { voltage: "5.00V", continuity: "No beep", diode: "0.45V" },
+      "VBAT": { voltage: "3.70V", continuity: "No beep", diode: "0.38V" },
+      "Chg Out": { voltage: "0.00V", continuity: "No beep", diode: "0.20V" },
+      "GND": { voltage: "0.00V", continuity: "Beep 🔔", diode: "0.00V" },
+    },
+  },
 ];
 
-const modes: { id: Mode; label: string; icon: string; desc: string }[] = [
-  { id: "voltage", label: "DC Voltage", icon: "⚡", desc: "Voltage mode: Black probe GND पर, Red probe test point पर।" },
-  { id: "continuity", label: "Continuity", icon: "🔔", desc: "Continuity mode: beep आने पर short/connection पता चलता है।" },
-  { id: "diode", label: "Diode Mode", icon: "➡️", desc: "Diode mode: forward voltage drop measure करें।" },
-  { id: "resistance", label: "Resistance", icon: "📏", desc: "Resistance mode: power off में resistance measure करें।" },
-];
-
-function MultimeterInner() {
+export default function MultimeterPage() {
+  const [fault, setFault] = useState<Fault>(faults[0]);
   const [mode, setMode] = useState<Mode>("voltage");
-  const [probe, setProbe] = useState<string>("vbus");
-  const [blackOnGround, setBlackOnGround] = useState(true);
+  const [tp, setTp] = useState<string>("VBUS TP");
+  const [guess, setGuess] = useState("");
+  const [result, setResult] = useState("");
 
-  const tp = testPoints.find((t) => t.id === probe)!;
+  const points = Object.keys(fault.readings);
+  const currentTp = points.includes(tp) ? tp : points[0];
+  const reading = fault.readings[currentTp]?.[mode] || "OL";
 
-  function getReading(): string {
-    if (!blackOnGround && mode === "voltage") return "--- (Black probe GND पर नहीं है)";
-    switch (mode) {
-      case "voltage":
-        return tp.expectedVoltage;
-      case "continuity":
-        return tp.continuity ? "Beep 🔔 (Continuity)" : "No beep";
-      case "diode":
-        return tp.diodeDrop;
-      case "resistance":
-        return tp.resistance;
-    }
+  function newFault() {
+    const random = faults[Math.floor(Math.random() * faults.length)];
+    setFault(random);
+    setTp(Object.keys(random.readings)[0]);
+    setGuess("");
+    setResult("");
   }
 
-  const reading = getReading();
-  const isBeep = mode === "continuity" && reading.includes("Beep");
+  function checkAnswer() {
+    if (!guess) return;
+    setResult(
+      guess === fault.answer
+        ? `✅ सही! ${fault.explanation}`
+        : `❌ गलत। Hint: ${fault.symptom} — Readings ध्यान से देखें।`
+    );
+  }
 
   return (
     <div>
       <section className="hero">
-        <span className="tag">Multimeter Lab</span>
-        <h1>Multimeter Simulator</h1>
-        <p className="muted">
-          Mode चुनें, probe placement set करें, test point चुनें — reading और diagnostic tip देखें।
-        </p>
+        <span className="tag">Pillar 2 · Multimeter Lab 2.0</span>
+        <h1>📟 Random Fault Challenge</h1>
+        <p className="muted">Random fault generate होगा — readings लेकर सही fault पहचानें।</p>
       </section>
+
+      <div className="card" style={{ marginBottom: 14 }}>
+        <span className="tag">Challenge Symptom</span>
+        <h2>{fault.symptom}</h2>
+        <button className="btn primary" onClick={newFault} style={{ marginTop: 10 }}>
+          🎲 नया Random Fault
+        </button>
+      </div>
 
       <div className="card" style={{ marginBottom: 14 }}>
         <h3>1. Mode चुनें</h3>
         <div className="row">
-          {modes.map((m) => (
-            <button
-              key={m.id}
-              className={mode === m.id ? "btn primary" : "btn"}
-              onClick={() => setMode(m.id)}
-            >
-              {m.icon} {m.label}
+          {(["voltage", "continuity", "diode"] as Mode[]).map((m) => (
+            <button key={m} className={mode === m ? "btn primary" : "btn"} onClick={() => setMode(m)}>
+              {m === "voltage" ? "⚡ Voltage" : m === "continuity" ? "🔔 Continuity" : "➡️ Diode"}
             </button>
           ))}
         </div>
-        <p className="small" style={{ marginTop: 8 }}>{modes.find((m) => m.id === mode)?.desc}</p>
-      </div>
 
-      <div className="card" style={{ marginBottom: 14 }}>
-        <h3>2. Probe Placement</h3>
+        <h3 style={{ marginTop: 12 }}>2. Test Point चुनें</h3>
         <div className="row">
-          <button
-            className={blackOnGround ? "btn primary" : "btn"}
-            onClick={() => setBlackOnGround(true)}
-          >
-            ⚫ Black probe → GND ✅
-          </button>
-          <button
-            className={!blackOnGround ? "btn primary" : "btn"}
-            onClick={() => setBlackOnGround(false)}
-          >
-            ⚫ Black probe → हटाया गया ❌
-          </button>
-        </div>
-        <p className="small" style={{ marginTop: 8 }}>
-          Black probe हमेशा GND पर रखना चाहिए (Voltage mode के लिए ज़रूरी)।
-        </p>
-      </div>
-
-      <div className="card" style={{ marginBottom: 14 }}>
-        <h3>3. Red Probe Test Point चुनें</h3>
-        <div className="row">
-          {testPoints.map((t) => (
-            <button
-              key={t.id}
-              className={probe === t.id ? "btn primary" : "btn"}
-              onClick={() => setProbe(t.id)}
-            >
-              🔴 {t.label}
+          {points.map((p) => (
+            <button key={p} className={currentTp === p ? "btn primary" : "btn"} onClick={() => setTp(p)}>
+              🔴 {p}
             </button>
           ))}
         </div>
+
+        <div className="answer" style={{ marginTop: 12 }}>
+          <span className="tag">Reading ({mode})</span>
+          <h2 style={{ color: reading.includes("Beep") ? "var(--pink)" : "var(--cyan)" }}>{reading}</h2>
+          <p className="small">Point: {currentTp}</p>
+        </div>
       </div>
 
-      <div className="grid" style={{ gridTemplateColumns: "1fr 1fr" }}>
-        <div className="card">
-          <span className="tag">Multimeter Display</span>
-          <h2
-            style={{
-              fontSize: 38,
-              color: isBeep ? "var(--pink)" : "var(--cyan)",
-              margin: "10px 0",
-            }}
-          >
-            {reading}
-          </h2>
-          <p className="small">Mode: {modes.find((m) => m.id === mode)?.label}</p>
-          <p className="small">Red probe: {tp.label}</p>
-          <p className="small">Black probe: {blackOnGround ? "GND" : "Not connected"}</p>
+      <div className="card">
+        <h3>3. Fault पहचानें</h3>
+        <div className="row">
+          {faults.map((f) => (
+            <button key={f.answer} className={guess === f.answer ? "btn primary" : "btn"} onClick={() => setGuess(f.answer)}>
+              {f.answer}
+            </button>
+          ))}
         </div>
-
-        <div className="card">
-          <span className="tag">Diagnostic Tip</span>
-          <div className="answer" style={{ marginTop: 10 }}>
-            {tp.tip}
-            {"\n\n"}
-            {isBeep
-              ? "⚠️ Continuity beep = connection/short। Power off में trace करें।"
-              : mode === "voltage"
-              ? "✅ Voltage reading: expected value से compare करें।"
-              : "✅ Reading record करें और datasheet से match करें।"}
-          </div>
-        </div>
+        <button className="btn primary" style={{ marginTop: 12 }} onClick={checkAnswer}>
+          ✅ Check Answer
+        </button>
+        {result && <div className="answer" style={{ marginTop: 12 }}>{result}</div>}
       </div>
     </div>
   );
-}
-
-export default function MultimeterPage() {
-  return <AuthGuard><MultimeterInner /></AuthGuard>;
 }
