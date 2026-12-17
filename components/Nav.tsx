@@ -4,8 +4,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { signOut, useUser } from "@/lib/auth";
 
 const links = [
+  { href: "/search", label: "🔍 Search" },
   { href: "/fault-detective", label: "Fault AI" },
-{ href: "/search", label: "🔍 Search" },
   { href: "/virtual-board", label: "Virtual Board" },
   { href: "/case-studies", label: "Cases" },
   { href: "/flashcards", label: "🃏 Flashcards" },
@@ -20,9 +20,10 @@ const links = [
   { href: "/teacher", label: "Teacher" },
   { href: "/assessment", label: "Assessment" },
   { href: "/achievements", label: "🏆 Badges" },
-{ href: "/logs", label: "📜 Logs" },
   { href: "/leaderboard", label: "🏆 Leaderboard" },
+  { href: "/community", label: "🗣️ Community" },
   { href: "/videos", label: "🎥 Videos" },
+  { href: "/logs", label: "📜 Logs" },
   { href: "/pricing", label: "💳 Pricing" },
 ];
 
