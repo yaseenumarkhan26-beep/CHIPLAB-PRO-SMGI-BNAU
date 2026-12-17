@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 
 const hits: Record<string, { count: number; reset: number }> = {};
-
 function rateLimit(ip: string) {
   const now = Date.now();
-  const windowMs = 5 * 60 * 1000; // 5 min
+  const windowMs = 5 * 60 * 1000;
   if (!hits[ip] || hits[ip].reset < now) {
     hits[ip] = { count: 1, reset: now + windowMs };
     return true;
@@ -36,20 +35,15 @@ function fallback(symptom: string) {
 }
 
 export async function POST(req: Request) {
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown";
-
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
   if (!rateLimit(ip)) {
-    return NextResponse.json(
-      { error: "Too many requests. 5 मिनट बाद try करें।" },
-      { status: 429 }
-    );
+    return NextResponse.json({ error: "Too many requests. 5 मिनट बाद try करें।" }, { status: 429 });
   }
 
-  const { symptom, image } = await req.json();
-  if (!symptom && !image)
+  const { symptom, image, images } = await req.json();
+  const allImages: string[] = images ? images : image ? [image] : [];
+
+  if (!symptom && allImages.length === 0)
     return NextResponse.json({ error: "Symptom or image required" }, { status: 400 });
 
   const key = process.env.GEMINI_API_KEY;
@@ -60,16 +54,18 @@ export async function POST(req: Request) {
       text:
         `You are a mobile repair diagnostic assistant.\n` +
         `Symptom: "${symptom || "(no text)"}".\n` +
-        `If image provided, analyze board visually (shorted caps, burnt IC, liquid damage).\n` +
+        `Total photos: ${allImages.length}. ` +
+        `Analyze board images visually: shorted caps, burnt IC, liquid damage, cold solder, blown fuse, missing parts, corrosion.\n` +
+        `Cross-check all photos if multiple provided.\n` +
         `Reply ONLY valid JSON with keys: likely_causes (array), safe_checks (array), warning (string).\n` +
-        `Language: Hinglish. Rules: NEVER suggest live voltage injection.`,
+        `Language: Hinglish. Rules: NEVER suggest live voltage injection or shorting. Only multimeter/continuity/visual checks.`,
     },
   ];
 
-  if (image) {
-    const m = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(image);
+  allImages.forEach((img) => {
+    const m = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(img);
     if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
-  }
+  });
 
   try {
     const r = await fetch(
