@@ -89,20 +89,16 @@ export default function MultimeterPage() {
   function captureReading() {
     const r = fault.readings[currentTp]?.[mode] || "OL";
     setHold(null);
-    if (r.includes("Beep")) {
-      if (buzzer && typeof window !== "undefined") {
-        // छोटा beep (Web Audio)
-        try {
-          const ctx = new (window as any).AudioContext();
-          const osc = ctx.createOscillator();
-          osc.frequency.value = 2400;
-          osc.connect(ctx.destination);
-          osc.start();
-          setTimeout(() => { osc.stop(); ctx.close(); }, 120);
-        } catch {}
-      }
+    if (r.includes("Beep") && buzzer && typeof window !== "undefined") {
+      try {
+        const ctx = new (window as any).AudioContext();
+        const osc = ctx.createOscillator();
+        osc.frequency.value = 2400;
+        osc.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 120);
+      } catch {}
     }
-    // max/min update
     const num = parseFloat(r);
     if (!isNaN(num)) {
       const maxNum = maxVal !== null ? parseFloat(maxVal) : -Infinity;
@@ -163,7 +159,6 @@ export default function MultimeterPage() {
         </button>
       </div>
 
-      {/* Multimeter Display */}
       <div
         className="card"
         style={{
