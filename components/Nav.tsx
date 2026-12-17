@@ -14,6 +14,7 @@ const links = [
   { href: "/pro-course", label: "Pro Course" },
   { href: "/teacher", label: "Teacher" },
   { href: "/assessment", label: "Assessment" },
+{ href: "/leaderboard", label: "🏆 Leaderboard" },
 ];
 
 export default function Nav() {
