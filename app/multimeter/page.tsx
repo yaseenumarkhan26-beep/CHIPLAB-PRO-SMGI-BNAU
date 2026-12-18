@@ -111,9 +111,11 @@ export default function MultimeterPage() {
 
   function checkAnswer() {
     if (!guess) return;
+    playSound(guess === fault.answer ? "success" : "error");
     setResult(
-      (playSound(guess === fault.answer ? "success" : "error"), guess === fault.answer ? `✅ सही! ${fault.explanation}`
-        : `❌ गलत। Hint: symptom ध्यान से पढ़ें और readings compare करें।`
+      guess === fault.answer
+        ? "✅ सही! " + fault.explanation
+        : "❌ गलत। Hint: symptom ध्यान से पढ़ें और readings compare करें।"
     );
   }
 
