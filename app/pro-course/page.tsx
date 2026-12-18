@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { proModules, ProModule } from "@/data/proCourses";
 import { ComponentSymbolsSVG, LdoCircuitSVG, BuckConverterSVG, BoardSectionsSVG } from "@/components/CourseDiagrams";
+import { playSound } from "@/lib/sound";
 import AuthGuard from "@/components/AuthGuard";
 
 function Diagram({ type }: { type?: ProModule["diagram"] }) {
@@ -97,7 +98,7 @@ function ProCourseInner() {
             <p><strong>{mod.quiz.q}</strong></p>
             <div className="row" style={{ marginTop: 8 }}>
               {mod.quiz.options.map((o, idx) => (
-                <button key={o} className={answers[mod.id] === idx ? "btn primary" : "btn"} onClick={() => setAnswers({ ...answers, [mod.id]: idx })}>
+                <button key={o} className={answers[mod.id] === idx ? "btn primary" : "btn"} onClick={() => { setAnswers({ ...answers, [mod.id]: idx }); playSound(idx === mod.quiz.answer ? "success" : "error"); }}>
                   {o}
                 </button>
               ))}

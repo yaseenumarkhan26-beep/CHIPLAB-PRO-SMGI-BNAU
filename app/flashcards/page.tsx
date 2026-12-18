@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { flashcards } from "@/data/flashcards";
+import { playSound } from "@/lib/sound";
 
 export default function FlashcardsPage() {
   const [idx, setIdx] = useState(0);
@@ -21,7 +22,7 @@ export default function FlashcardsPage() {
   }
 
   function markKnown() {
-    if (!isKnown) setKnown([...known, card.id]);
+    if (!isKnown) { setKnown([...known, card.id]); playSound("success"); }
     next();
   }
 
@@ -42,7 +43,7 @@ export default function FlashcardsPage() {
         </p>
 
         <div
-          onClick={() => setFlipped(!flipped)}
+          onClick={() => { setFlipped(!flipped); playSound("tick"); }}
           className="answer"
           style={{
             marginTop: 12,
@@ -74,7 +75,7 @@ export default function FlashcardsPage() {
 
         <div className="row" style={{ marginTop: 14, justifyContent: "center" }}>
           <button className="btn" onClick={prev}>← पिछला</button>
-          <button className="btn primary" onClick={() => setFlipped(!flipped)}>
+          <button className="btn primary" onClick={() => { setFlipped(!flipped); playSound("tick"); }}>
             🔄 Flip
           </button>
           <button className="btn" onClick={markKnown}>

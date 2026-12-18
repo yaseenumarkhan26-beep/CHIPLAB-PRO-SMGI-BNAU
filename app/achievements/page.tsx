@@ -1,14 +1,16 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { achievements } from "@/data/achievements";
 import AuthGuard from "@/components/AuthGuard";
 import { useUser } from "@/lib/auth";
+import { playSound } from "@/lib/sound";
 
 function AchievementsInner() {
   const { user, loading } = useUser();
   const [stats, setStats] = useState({ chaptersDone: 0, quizAttempts: 0, quizCorrect: 0, jobsDone: 0 });
   const [loadingData, setLoadingData] = useState(true);
+  const previousUnlockedRef = useRef<string[] | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -30,6 +32,18 @@ function AchievementsInner() {
     }
     load();
   }, [user]);
+
+  useEffect(() => {
+    if (loadingData) return;
+    const currentUnlocked = achievements
+      .filter((a) => a.condition(stats))
+      .map((a) => a.id);
+    const previous = previousUnlockedRef.current;
+    if (previous !== null && currentUnlocked.some((id) => !previous.includes(id))) {
+      playSound("complete");
+    }
+    previousUnlockedRef.current = currentUnlocked;
+  }, [stats, loadingData]);
 
   if (loading) return <p className="muted">Loading...</p>;
   if (!user) return (
