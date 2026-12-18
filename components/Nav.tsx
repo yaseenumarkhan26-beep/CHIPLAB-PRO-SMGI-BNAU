@@ -23,6 +23,7 @@ const links = [
   { href: "/leaderboard", label: "🏆 Leaderboard" },
   { href: "/community", label: "🗣️ Community" },
   { href: "/videos", label: "🎥 Videos" },
+{ href: "/final-exam", label: "🏁 Final Exam" },
   { href: "/logs", label: "📜 Logs" },
   { href: "/pricing", label: "💳 Pricing" },
 ];

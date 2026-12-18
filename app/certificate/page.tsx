@@ -8,6 +8,7 @@ function CertificateInner() {
   const { user, loading } = useUser();
   const [chaptersDone, setChaptersDone] = useState(0);
   const [quizCorrect, setQuizCorrect] = useState(0);
+  const [finalCorrect, setFinalCorrect] = useState(0);
   const [fetching, setFetching] = useState(true);
 
   useEffect(() => {
@@ -15,10 +16,17 @@ function CertificateInner() {
     async function load() {
       const [p, q] = await Promise.all([
         supabase.from("lesson_progress").select("lesson_id"),
-        supabase.from("quiz_attempts").select("is_correct"),
+        supabase.from("quiz_attempts").select("is_correct, level"),
       ]);
       setChaptersDone(p.data?.length ?? 0);
-      setQuizCorrect((q.data ?? []).filter((x: any) => x.is_correct).length);
+      const regularCorrect = (q.data ?? []).filter(
+        (x: any) => x.is_correct && x.level !== "Final Exam"
+      ).length;
+      const fCorrect = (q.data ?? []).filter(
+        (x: any) => x.is_correct && x.level === "Final Exam"
+      ).length;
+      setQuizCorrect(regularCorrect);
+      setFinalCorrect(fCorrect);
       setFetching(false);
     }
     load();
@@ -37,27 +45,41 @@ function CertificateInner() {
     );
   }
 
-  const eligible = chaptersDone >= 20 || quizCorrect >= 40;
+  const finalPassed = finalCorrect >= 24;
+  const eligible = chaptersDone >= 20 || quizCorrect >= 40 || finalPassed;
   const name = user.user_metadata?.full_name || user.email?.split("@")[0] || "Technician";
   const certId = "CLP-" + user.id.slice(0, 8).toUpperCase();
-  const date = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  const date = new Date().toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 
   return (
     <div>
       <section className="hero">
         <span className="tag">Pillar 1 · Certification</span>
         <h1>📜 ChipLab Certificate</h1>
-        <p className="muted">20 Chapters या 40 सही Quiz Answers पूरे होने पर Certificate Unlock होगा।</p>
+        <p className="muted">
+          तीन तरीकों में से कोई एक पूरा करने पर Certificate Unlock होगा:
+        </p>
       </section>
 
       <div className="grid" style={{ marginBottom: 14 }}>
-        <div className="card">
-          <span className="tag">Chapters Completed</span>
+        <div className="card" style={{ borderColor: chaptersDone >= 20 ? "var(--green)" : undefined }}>
+          <span className="tag">Path 1 · Chapters</span>
           <p className="stat">{chaptersDone} / 20</p>
+          <p className="small muted">Teacher में chapters complete करें</p>
         </div>
-        <div className="card">
-          <span className="tag">Correct Quiz Answers</span>
+        <div className="card" style={{ borderColor: quizCorrect >= 40 ? "var(--green)" : undefined }}>
+          <span className="tag">Path 2 · IQ Check</span>
           <p className="stat">{quizCorrect} / 40</p>
+          <p className="small muted">Assessment में 40 सही जवाब</p>
+        </div>
+        <div className="card" style={{ borderColor: finalPassed ? "var(--green)" : undefined }}>
+          <span className="tag">Path 3 · Final Exam</span>
+          <p className="stat">{finalCorrect} / 30</p>
+          <p className="small muted">80% (24/30) से pass</p>
         </div>
       </div>
 
@@ -65,7 +87,7 @@ function CertificateInner() {
         <div className="card">
           <h3>🔒 अभी Locked है</h3>
           <p className="muted">
-            Certificate unlock करने के लिए Teacher से 20 chapters complete करें या Assessment में 40 सही जवाब दें।
+            ऊपर तीन में से कोई एक path पूरा करें — Certificate unlock हो जाएगा।
           </p>
         </div>
       ) : (
@@ -87,6 +109,11 @@ function CertificateInner() {
             <p className="muted">
               has successfully completed the <strong>Mobile Hardware Repair Technician Syllabus</strong> at ChipLab Pro.
             </p>
+            {finalPassed && (
+              <p className="small success" style={{ marginTop: 8 }}>
+                🏁 Final Exam Passed ({finalCorrect}/30)
+              </p>
+            )}
             <div className="row" style={{ justifyContent: "space-between", marginTop: 24 }}>
               <span className="small">📅 {date}</span>
               <span className="small">🆔 {certId}</span>
