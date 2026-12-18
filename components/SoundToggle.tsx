@@ -1,4 +1,5 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import { isSoundMuted, setSoundMuted, playSound } from "@/lib/sound";
 
@@ -8,26 +9,36 @@ export default function SoundToggle() {
   useEffect(() => {
     setMuted(isSoundMuted());
 
-    // Global click sound for buttons and nav links
     const handler = (e: MouseEvent) => {
-      const target = (e.target as HTMLElement)?.closest("button, a.btn, .nav a, .nav button");
-      if (target) playSound("click");
-    };
-    document.addEventListener("click", handler, true);
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
 
-    // Unlock AudioContext on first touch/click
-    const unlock = () => {
-      playSound("tick");
-      document.removeEventListener("pointerdown", unlock);
+      const interactive = target.closest(
+        'button, a, [role="button"], [role="link"], summary, input[type="checkbox"], input[type="radio"], select, [data-sound-click]'
+      );
+
+      if (!interactive) return;
+
+      // Sound toggle apna sound khud manage karta hai.
+      if (interactive.closest('[aria-label="Sound toggle"]')) return;
+
+      playSound("click");
     };
-    document.addEventListener("pointerdown", unlock, { once: true });
 
     const onChange = () => setMuted(isSoundMuted());
+
+    const unlock = () => {
+      if (!isSoundMuted()) playSound("tick");
+    };
+
+    document.addEventListener("click", handler, true);
+    document.addEventListener("pointerdown", unlock, { once: true });
     window.addEventListener("chiplab-sound-change", onChange);
 
     return () => {
       document.removeEventListener("click", handler, true);
       window.removeEventListener("chiplab-sound-change", onChange);
+      document.removeEventListener("pointerdown", unlock);
     };
   }, []);
 
