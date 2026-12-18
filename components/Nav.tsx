@@ -12,7 +12,7 @@ const links = [
   { href: "/certificate", label: "📜 Certificate" },
   { href: "/components", label: "Components" },
   { href: "/shop", label: "Shop" },
-  { href: "/multimeter", label: "Multimeter" },
+{ href: "/rework", label: "🌡️ Rework Guide" },
   { href: "/uart-analyzer", label: "UART AI" },
   { href: "/practice", label: "🎮 Practice Lab" },
   { href: "/boardview", label: "🔍 Boardview" },
