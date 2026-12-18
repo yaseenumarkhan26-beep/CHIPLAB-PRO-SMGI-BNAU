@@ -364,3 +364,147 @@ footer{
     font-size: 13px;
   }
 }
+
+/* ===== ChipLab Pro: Global Responsive Improvements ===== */
+
+html {
+  width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  width: 100%;
+  min-width: 320px;
+  overflow-x: clip;
+}
+
+img, video, canvas, svg {
+  max-width: 100%;
+}
+
+input, textarea, select, button {
+  max-width: 100%;
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shell {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+}
+
+.grid {
+  min-width: 0;
+}
+
+.card, .hero, .grid > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .shell {
+    padding: 14px;
+  }
+
+  .hero {
+    padding: 26px 0 18px;
+  }
+
+  .card {
+    padding: 15px;
+  }
+
+  .shell > .grid,
+  .page-content > .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nav {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .shell {
+    padding: 10px;
+  }
+
+  .brand {
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+
+  .hero h1 {
+    font-size: clamp(25px, 8vw, 32px);
+  }
+
+  .card {
+    padding: 12px;
+  }
+
+  .stat {
+    font-size: 25px;
+  }
+}
+
+@media (min-width: 769px) {
+  .shell {
+    padding-inline: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== End Responsive Improvements ===== */
+
+/* Mobile typography adjustment */
+@media (max-width: 600px) {
+  body {
+    font-size: 14px;
+  }
+
+  .brand {
+    font-size: 20px;
+  }
+
+  .hero h1 {
+    font-size: clamp(24px, 7vw, 32px);
+    line-height: 1.2;
+  }
+
+  h2 {
+    font-size: 20px;
+    margin: 16px 0 10px;
+  }
+
+  h3 {
+    font-size: 16px;
+  }
+
+  .muted {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .card {
+    padding: 13px;
+  }
+
+  .nav button, .nav a, .btn {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+}
+
+/* End mobile typography adjustment */
