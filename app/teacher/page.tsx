@@ -5,6 +5,7 @@ import { chapters } from "@/data/chapters";
 import { detailedLessons } from "@/data/lessonContent";
 import { supabase } from "@/lib/supabase";
 import AuthGuard from "@/components/AuthGuard";
+import ChapterDiagram from "@/components/ChapterDiagram";
 
 function TeacherInner() {
   const [sel, setSel] = useState<number | null>(null);
@@ -146,6 +147,7 @@ function TeacherInner() {
             Chapter {ch.id} · {ch.level}
           </span>
           <h2>{ch.title}</h2>
+          <ChapterDiagram chapterId={ch.id} />
 
           <h3>Chapter Introduction</h3>
           <p className="muted">{lesson?.introduction ?? ch.theory}</p>
