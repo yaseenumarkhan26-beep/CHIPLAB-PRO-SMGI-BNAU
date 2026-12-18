@@ -593,3 +593,205 @@ export function Ch15Diagram() {
     </svg>
   );
 }
+
+export function Ch16Diagram() {
+  return (
+    <svg viewBox="0 0 500 310" width="100%">
+      <text x="250" y="22" fill="#27d8e8" fontSize="14" textAnchor="middle" fontWeight="bold">Short Circuit Diagnosis</text>
+      {/* Rail with short */}
+      <line x1="40" y1="70" x2="460" y2="70" stroke="#ff5db1" strokeWidth="3"/>
+      <text x="250" y="58" fill="#ff5db1" fontSize="11" textAnchor="middle">VPH_PWR Rail (3.8V expected)</text>
+      {/* GND */}
+      <line x1="40" y1="240" x2="460" y2="240" stroke="#73e6a5" strokeWidth="3"/>
+      <text x="250" y="262" fill="#73e6a5" fontSize="11" textAnchor="middle">GND Plane</text>
+      {/* Components */}
+      <rect x="100" y="90" width="70" height="40" rx="4" fill="#07111f" stroke="#27d8e8"/>
+      <text x="135" y="115" fill="#27d8e8" fontSize="10" textAnchor="middle">Cap C1</text>
+      <rect x="210" y="90" width="70" height="40" rx="4" fill="#07111f" stroke="#27d8e8"/>
+      <text x="245" y="115" fill="#27d8e8" fontSize="10" textAnchor="middle">Cap C2</text>
+      <rect x="320" y="90" width="70" height="40" rx="4" fill="#07111f" stroke="#ff5db1" strokeWidth="2"/>
+      <text x="355" y="115" fill="#ff5db1" fontSize="10" textAnchor="middle">Cap C3 ⚡</text>
+      {/* Short connection */}
+      <line x1="355" y1="130" x2="355" y2="240" stroke="#ff5db1" strokeWidth="3" strokeDasharray="4"/>
+      <text x="385" y="175" fill="#ff5db1" fontSize="10">Short 0Ω</text>
+      <text x="385" y="190" fill="#ff5db1" fontSize="9">(beep on continuity)</text>
+      {/* Hot spot */}
+      <circle cx="355" cy="115" r="28" fill="none" stroke="#ff5db1" strokeDasharray="3" opacity="0.6"/>
+      <text x="355" y="68" fill="#ffb0c8" fontSize="9" textAnchor="middle">🔥 Hot Spot</text>
+
+      {/* Methods */}
+      <text x="250" y="285" fill="#9bb0c4" fontSize="10" textAnchor="middle">Methods: Continuity (beep) · Diode (0V) · Thermal (hot spot) · Current</text>
+      <text x="250" y="302" fill="#73e6a5" fontSize="10" textAnchor="middle">Fix: Shorted cap remove → rail wapas → replace cap</text>
+    </svg>
+  );
+}
+
+export function Ch17Diagram() {
+  return (
+    <svg viewBox="0 0 500 310" width="100%">
+      <text x="250" y="22" fill="#27d8e8" fontSize="14" textAnchor="middle" fontWeight="bold">Display · Backlight · Touch</text>
+      {/* CPU to Display IC */}
+      <rect x="20" y="55" width="80" height="50" rx="6" fill="#07111f" stroke="#27d8e8" strokeWidth="2"/>
+      <text x="60" y="85" fill="#27d8e8" fontSize="11" textAnchor="middle">CPU</text>
+      <line x1="100" y1="80" x2="130" y2="80" stroke="#27d8e8" strokeWidth="2"/>
+      <rect x="130" y="55" width="100" height="50" rx="6" fill="#07111f" stroke="#ff5db1" strokeWidth="2"/>
+      <text x="180" y="78" fill="#ff5db1" fontSize="11" textAnchor="middle">Display IC</text>
+      <text x="180" y="94" fill="#9bb0c4" fontSize="9" textAnchor="middle">MIPI DSI</text>
+      <line x1="230" y1="80" x2="270" y2="80" stroke="#27d8e8" strokeWidth="2"/>
+      <rect x="270" y="55" width="100" height="50" rx="6" fill="#07111f" stroke="#73e6a5" strokeWidth="2"/>
+      <text x="320" y="78" fill="#73e6a5" fontSize="11" textAnchor="middle">Connector</text>
+      <text x="320" y="94" fill="#9bb0c4" fontSize="9" textAnchor="middle">J_DISP</text>
+      <line x1="370" y1="80" x2="410" y2="80" stroke="#27d8e8" strokeWidth="2"/>
+      <rect x="410" y="55" width="70" height="50" rx="6" fill="#07111f" stroke="#ffb0c8" strokeWidth="2"/>
+      <text x="445" y="80" fill="#ffb0c8" fontSize="11" textAnchor="middle">Panel</text>
+      <text x="445" y="94" fill="#9bb0c4" fontSize="9" textAnchor="middle">LCD/OLED</text>
+
+      {/* Backlight */}
+      <rect x="20" y="135" width="200" height="75" rx="8" fill="#07111f" stroke="#ff5db1" strokeWidth="2"/>
+      <text x="120" y="155" fill="#ff5db1" fontSize="11" textAnchor="middle" fontWeight="bold">Backlight Boost (LCD)</text>
+      <text x="30" y="175" fill="#eef7ff" fontSize="10">3.8V → Boost IC → 15–20V</text>
+      <text x="30" y="192" fill="#9bb0c4" fontSize="10">BL_EN signal (CPU/Display IC)</text>
+      <text x="30" y="206" fill="#9bb0c4" fontSize="9">Inductor + Diode + Cap</text>
+
+      {/* Touch */}
+      <rect x="250" y="135" width="230" height="75" rx="8" fill="#07111f" stroke="#27d8e8" strokeWidth="2"/>
+      <text x="365" y="155" fill="#27d8e8" fontSize="11" textAnchor="middle" fontWeight="bold">Touch Circuit</text>
+      <text x="260" y="175" fill="#eef7ff" fontSize="10">Touch Panel → Touch IC → I2C/SPI → CPU</text>
+      <text x="260" y="192" fill="#9bb0c4" fontSize="10">Rails: 1.8V / 3.3V · INT/RESET signals</text>
+      <text x="260" y="206" fill="#9bb0c4" fontSize="9">Connector corrosion common fault</text>
+
+      <text x="250" y="245" fill="#73e6a5" fontSize="11" textAnchor="middle">Black screen + backlight ON → MIPI / Display IC / Connector</text>
+      <text x="250" y="265" fill="#ffb0c8" fontSize="11" textAnchor="middle">Black screen + no backlight → Boost circuit / BL_EN</text>
+      <text x="250" y="290" fill="#9bb0c4" fontSize="10" textAnchor="middle">Check: connector reseat → rails → boost → MIPI lanes</text>
+    </svg>
+  );
+}
+
+export function Ch18Diagram() {
+  return (
+    <svg viewBox="0 0 500 320" width="100%">
+      <text x="250" y="22" fill="#27d8e8" fontSize="14" textAnchor="middle" fontWeight="bold">Audio · RF · SIM · Camera</text>
+
+      {/* Audio */}
+      <rect x="20" y="50" width="220" height="80" rx="8" fill="#07111f" stroke="#73e6a5" strokeWidth="2"/>
+      <text x="130" y="70" fill="#73e6a5" fontSize="11" textAnchor="middle" fontWeight="bold">Audio Path</text>
+      <text x="30" y="90" fill="#eef7ff" fontSize="10">Codec IC → Amp → Speaker (4-8Ω)</text>
+      <text x="30" y="106" fill="#9bb0c4" fontSize="10">Mic: bias ~2V differential</text>
+      <text x="30" y="120" fill="#9bb0c4" fontSize="9">Rails: 1.8V, 3.3V</text>
+
+      {/* RF */}
+      <rect x="260" y="50" width="220" height="80" rx="8" fill="#07111f" stroke="#ff5db1" strokeWidth="2"/>
+      <text x="370" y="70" fill="#ff5db1" fontSize="11" textAnchor="middle" fontWeight="bold">RF Section</text>
+      <text x="270" y="90" fill="#eef7ff" fontSize="10">Antenna → Switch → PA → Transceiver</text>
+      <text x="270" y="106" fill="#9bb0c4" fontSize="10">→ Baseband (CPU)</text>
+      <text x="270" y="120" fill="#9bb0c4" fontSize="9">PA VCC + MIPI RFFE control</text>
+
+      {/* SIM */}
+      <rect x="20" y="150" width="220" height="110" rx="8" fill="#07111f" stroke="#27d8e8" strokeWidth="2"/>
+      <text x="130" y="170" fill="#27d8e8" fontSize="11" textAnchor="middle" fontWeight="bold">SIM Pins</text>
+      {[
+        { y: 190, l: "VCC (1.8V / 3V)" },
+        { y: 205, l: "RST (Reset)" },
+        { y: 220, l: "CLK (Clock)" },
+        { y: 235, l: "I/O (Data — bidirectional)" },
+        { y: 250, l: "GND" },
+      ].map((p) => (
+        <text key={p.l} x="30" y={p.y} fill="#eef7ff" fontSize="10">• {p.l}</text>
+      ))}
+
+      {/* Camera */}
+      <rect x="260" y="150" width="220" height="110" rx="8" fill="#07111f" stroke="#ffb0c8" strokeWidth="2"/>
+      <text x="370" y="170" fill="#ffb0c8" fontSize="11" textAnchor="middle" fontWeight="bold">Camera Module</text>
+      <text x="270" y="192" fill="#eef7ff" fontSize="10">Data: MIPI CSI (differential lanes)</text>
+      <text x="270" y="208" fill="#eef7ff" fontSize="10">Control: I2C (focus, settings)</text>
+      <text x="270" y="224" fill="#9bb0c4" fontSize="10">Rails: 1.8V, 2.8V, 1.2V</text>
+      <text x="270" y="240" fill="#9bb0c4" fontSize="9">No camera → connector, rails, CSI lanes</text>
+
+      <text x="250" y="285" fill="#73e6a5" fontSize="10" textAnchor="middle">Sensors (prox/light/fingerprint) → I2C bus + power + flex</text>
+      <text x="250" y="305" fill="#9bb0c4" fontSize="10" textAnchor="middle">Diagnosis order: Connector → Rails → Bus lines → IC</text>
+    </svg>
+  );
+}
+
+export function Ch19Diagram() {
+  return (
+    <svg viewBox="0 0 500 310" width="100%">
+      <text x="250" y="22" fill="#27d8e8" fontSize="14" textAnchor="middle" fontWeight="bold">Bootloop · Dead Boot · Flash Modes</text>
+
+      {/* Modes */}
+      <rect x="20" y="50" width="140" height="80" rx="8" fill="#07111f" stroke="#73e6a5" strokeWidth="2"/>
+      <text x="90" y="72" fill="#73e6a5" fontSize="11" textAnchor="middle" fontWeight="bold">Recovery</text>
+      <text x="30" y="92" fill="#eef7ff" fontSize="10">Vol Down + Power</text>
+      <text x="30" y="108" fill="#9bb0c4" fontSize="9">Wipe cache / Factory reset</text>
+      <text x="30" y="120" fill="#9bb0c4" fontSize="9">ADB sideload</text>
+
+      <rect x="180" y="50" width="140" height="80" rx="8" fill="#07111f" stroke="#27d8e8" strokeWidth="2"/>
+      <text x="250" y="72" fill="#27d8e8" fontSize="11" textAnchor="middle" fontWeight="bold">Fastboot</text>
+      <text x="190" y="92" fill="#eef7ff" fontSize="10">PC se commands</text>
+      <text x="190" y="108" fill="#9bb0c4" fontSize="9">fastboot flash</text>
+      <text x="190" y="120" fill="#9bb0c4" fontSize="9">Partition direct flash</text>
+
+      <rect x="340" y="50" width="140" height="80" rx="8" fill="#07111f" stroke="#ff5db1" strokeWidth="2"/>
+      <text x="410" y="72" fill="#ff5db1" fontSize="11" textAnchor="middle" fontWeight="bold">EDL / Preloader</text>
+      <text x="350" y="92" fill="#eef7ff" fontSize="10">Qualcomm: 9008</text>
+      <text x="350" y="108" fill="#9bb0c4" fontSize="9">MTK: Preloader</text>
+      <text x="350" y="120" fill="#9bb0c4" fontSize="9">Lowest level mode</text>
+
+      {/* Flash tools */}
+      <rect x="20" y="155" width="460" height="70" rx="8" fill="#07111f" stroke="#ffb0c8" strokeWidth="2"/>
+      <text x="250" y="177" fill="#ffb0c8" fontSize="11" textAnchor="middle" fontWeight="bold">Flash Tools</text>
+      <text x="35" y="198" fill="#eef7ff" fontSize="10">Qualcomm: QFIL / QPST</text>
+      <text x="200" y="198" fill="#eef7ff" fontSize="10">MTK: SP Flash Tool</text>
+      <text x="370" y="198" fill="#eef7ff" fontSize="10">Samsung: Odin</text>
+      <text x="35" y="215" fill="#9bb0c4" fontSize="9">Xiaomi: MiFlash · Pixel: fastboot factory image</text>
+
+      {/* Symptoms */}
+      <text x="250" y="250" fill="#73e6a5" fontSize="11" textAnchor="middle">Bootloop = firmware/system corrupt → recovery/fastboot flash</text>
+      <text x="250" y="270" fill="#ffb0c8" fontSize="11" textAnchor="middle">EDL detect + black screen = firmware dead boot (recoverable)</text>
+      <text x="250" y="290" fill="#9bb0c4" fontSize="10" textAnchor="middle">No EDL/Preloader detect = hardware fault (rails/CPU/storage)</text>
+    </svg>
+  );
+}
+
+export function Ch20Diagram() {
+  return (
+    <svg viewBox="0 0 500 320" width="100%">
+      <text x="250" y="22" fill="#27d8e8" fontSize="14" textAnchor="middle" fontWeight="bold">Advanced Fault Analysis</text>
+
+      {/* Primary vs secondary short */}
+      <rect x="20" y="50" width="220" height="95" rx="8" fill="#07111f" stroke="#ff5db1" strokeWidth="2"/>
+      <text x="130" y="72" fill="#ff5db1" fontSize="11" textAnchor="middle" fontWeight="bold">Multi-Rail Short</text>
+      <text x="30" y="92" fill="#eef7ff" fontSize="10">1. Primary: VPH_PWR / VBAT</text>
+      <text x="30" y="108" fill="#9bb0c4" fontSize="10">   Check first (input rail)</text>
+      <text x="30" y="126" fill="#eef7ff" fontSize="10">2. Secondary: PMIC outputs</text>
+      <text x="30" y="140" fill="#9bb0c4" fontSize="9">   Only if primary OK</text>
+
+      {/* Thermal */}
+      <rect x="260" y="50" width="220" height="95" rx="8" fill="#07111f" stroke="#27d8e8" strokeWidth="2"/>
+      <text x="370" y="72" fill="#27d8e8" fontSize="11" textAnchor="middle" fontWeight="bold">Thermal Patterns</text>
+      <text x="270" y="92" fill="#eef7ff" fontSize="10">• Instant heat = short</text>
+      <text x="270" y="108" fill="#eef7ff" fontSize="10">• Gradual heat = leaky/overload</text>
+      <text x="270" y="124" fill="#eef7ff" fontSize="10">• Local hot spot = component</text>
+      <text x="270" y="140" fill="#9bb0c4" fontSize="9">Thermal cam / freeze spray</text>
+
+      {/* BGA / PoP */}
+      <rect x="20" y="160" width="220" height="100" rx="8" fill="#07111f" stroke="#73e6a5" strokeWidth="2"/>
+      <text x="130" y="182" fill="#73e6a5" fontSize="11" textAnchor="middle" fontWeight="bold">BGA / PoP Rework</text>
+      <text x="30" y="202" fill="#eef7ff" fontSize="10">• Hot air 350–400°C</text>
+      <text x="30" y="218" fill="#eef7ff" fontSize="10">• Flux + stencil + reflow</text>
+      <text x="30" y="234" fill="#eef7ff" fontSize="10">• CPU+RAM sandwich (PoP)</text>
+      <text x="30" y="250" fill="#9bb0c4" fontSize="9">Intermittent fault = cold solder</text>
+
+      {/* Liquid / Jumper */}
+      <rect x="260" y="160" width="220" height="100" rx="8" fill="#07111f" stroke="#ffb0c8" strokeWidth="2"/>
+      <text x="370" y="182" fill="#ffb0c8" fontSize="11" textAnchor="middle" fontWeight="bold">Liquid & Track Repair</text>
+      <text x="270" y="202" fill="#eef7ff" fontSize="10">• Ultrasonic clean (IPA)</text>
+      <text x="270" y="218" fill="#eef7ff" fontSize="10">• Green/white deposit = corrosion</text>
+      <text x="270" y="234" fill="#eef7ff" fontSize="10">• Jumper wire bypass (0.05mm)</text>
+      <text x="270" y="250" fill="#9bb0c4" fontSize="9">Pad rebuild with copper foil</text>
+
+      <text x="250" y="288" fill="#73e6a5" fontSize="11" textAnchor="middle">Advanced combo: Schematic + Boardview + Datasheet + Logic Analyzer</text>
+      <text x="250" y="308" fill="#9bb0c4" fontSize="10" textAnchor="middle">Every repair ke baad continuity + voltage verify karo</text>
+    </svg>
+  );
+}
