@@ -1,4 +1,5 @@
 "use client";
+import { playSound } from "@/lib/sound";
 import { useState } from "react";
 import AuthGuard from "@/components/AuthGuard";
 
@@ -137,9 +138,9 @@ function AnalyzerInner() {
         throw new Error(err.error || "AI analysis failed");
       }
       const data = await res.json();
-      setAiRes(data);
+      setAiRes(data); playSound("complete");
     } catch (e: any) {
-      setAiErr(e.message ?? "AI call failed");
+      setAiErr(e.message ?? "AI call failed"); playSound("error");
     } finally {
       setAiLoading(false);
     }

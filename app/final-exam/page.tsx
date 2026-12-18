@@ -1,4 +1,5 @@
 "use client";
+import { playSound } from "@/lib/sound";
 import { useState } from "react";
 import Link from "next/link";
 import { finalExamQuestions } from "@/data/finalExam";
@@ -20,7 +21,7 @@ function FinalExamInner() {
   async function pick(i: number) {
     if (selected !== null) return;
     setSelected(i);
-    const ok = i === q.correctIndex;
+    const ok = i === q.correctIndex; playSound(ok ? "success" : "error");
     if (ok) setScore((s) => s + 1);
     setAnswers((a) => [...a, { q, chosen: i }]);
 

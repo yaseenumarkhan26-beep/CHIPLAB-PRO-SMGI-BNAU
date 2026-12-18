@@ -1,4 +1,5 @@
 "use client";
+import { playSound } from "@/lib/sound";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -66,7 +67,7 @@ function ShopInner() {
 
     const onOnline = async () => {
       const synced = await syncOffline(supabase);
-      if (synced > 0) { setMsg(`${synced} sync ✅`); load(); }
+      if (synced > 0) { setMsg(`${synced} sync ✅`); playSound("complete"); load(); }
     };
     if (typeof window !== "undefined") window.addEventListener("online", onOnline);
     return () => {
@@ -80,11 +81,11 @@ function ShopInner() {
     try {
       const { error } = await supabase.from("customers").insert(payload);
       if (error) throw error;
-      setName(""); setPhone(""); setMsg("Customer added ✅"); load();
+      setName(""); setPhone(""); setMsg("Customer added ✅"); playSound("success"); load();
     } catch {
       queueOffline("customer", payload);
       setName(""); setPhone("");
-      setMsg("Offline में save 📴");
+      setMsg("Offline में save 📴"); playSound("warn");
     }
   }
 
@@ -104,11 +105,11 @@ function ShopInner() {
       const { error } = await supabase.from("job_cards").insert(payload);
       if (error) throw error;
       setDevice(""); setIssue(""); setImei(""); setAmount(""); setNotes(""); setJobCustomer("");
-      setMsg("Job added ✅"); load();
+      setMsg("Job added ✅"); playSound("success"); load();
     } catch {
       queueOffline("job", payload);
       setDevice(""); setIssue(""); setImei(""); setAmount(""); setNotes(""); setJobCustomer("");
-      setMsg("Offline में save 📴");
+      setMsg("Offline में save 📴"); playSound("warn");
     }
   }
 
@@ -123,11 +124,11 @@ function ShopInner() {
     try {
       const { error } = await supabase.from("parts_inventory").insert(payload);
       if (error) throw error;
-      setPartName(""); setQty(""); setPrice(""); setMsg("Part added ✅"); load();
+      setPartName(""); setQty(""); setPrice(""); setMsg("Part added ✅"); playSound("success"); load();
     } catch {
       queueOffline("part", payload);
       setPartName(""); setQty(""); setPrice("");
-      setMsg("Offline में save 📴");
+      setMsg("Offline में save 📴"); playSound("warn");
     }
   }
 

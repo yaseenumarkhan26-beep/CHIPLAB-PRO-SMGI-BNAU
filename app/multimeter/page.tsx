@@ -1,4 +1,5 @@
 "use client";
+import { playSound } from "@/lib/sound";
 import { useState } from "react";
 
 type Mode = "voltage" | "resistance" | "continuity" | "diode" | "temperature";
@@ -111,8 +112,7 @@ export default function MultimeterPage() {
   function checkAnswer() {
     if (!guess) return;
     setResult(
-      guess === fault.answer
-        ? `✅ सही! ${fault.explanation}`
+      (playSound(guess === fault.answer ? "success" : "error"), guess === fault.answer ? `✅ सही! ${fault.explanation}`
         : `❌ गलत। Hint: symptom ध्यान से पढ़ें और readings compare करें।`
     );
   }

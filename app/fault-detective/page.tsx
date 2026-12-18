@@ -1,4 +1,5 @@
 "use client";
+import { playSound } from "@/lib/sound";
 import { useRef, useState } from "react";
 import AuthGuard from "@/components/AuthGuard";
 import { supabase } from "@/lib/supabase";
@@ -74,7 +75,7 @@ function FaultInner() {
       });
       if (!res.ok) throw new Error(await res.text());
       const data = await res.json();
-      setResult(data);
+      setResult(data); playSound("complete");
 
       try {
         await supabase.from("diagnosis_logs").insert({
@@ -83,7 +84,7 @@ function FaultInner() {
         });
       } catch {}
     } catch (e: any) {
-      setErr(e.message ?? "AI service unavailable");
+      setErr(e.message ?? "AI service unavailable"); playSound("error");
     } finally {
       setLoading(false);
     }

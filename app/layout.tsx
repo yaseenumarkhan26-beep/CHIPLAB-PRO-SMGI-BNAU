@@ -1,4 +1,5 @@
 import "./globals.css";
+import SoundToggle from "@/components/SoundToggle";
 import Nav from "@/components/Nav";
 import RegisterSW from "@/components/RegisterSW";
 import InstallPrompt from "@/components/InstallPrompt";
@@ -57,6 +58,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Nav />
           </header>
           {children}
+<div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+  <SoundToggle />
+  <Nav />
+</div>
           <footer style={{ textAlign: "center" }}>
             <div className="row" style={{ justifyContent: "center", marginBottom: 10 }}>
               <a href="/about">About</a>

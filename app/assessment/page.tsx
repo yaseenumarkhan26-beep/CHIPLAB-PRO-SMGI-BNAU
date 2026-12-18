@@ -1,4 +1,5 @@
 "use client";
+import { playSound } from "@/lib/sound";
 import { useMemo, useState } from "react";
 import { quizQuestions } from "@/data/quiz";
 import { supabase } from "@/lib/supabase";
@@ -32,7 +33,7 @@ function AssessmentInner() {
   async function pick(i: number) {
     if (selected !== null || !q) return;
     setSelected(i);
-    const ok = i === q.correctIndex;
+    const ok = i === q.correctIndex; playSound(ok ? "success" : "error");
     if (ok) setScore((s) => s + 1);
     else setWeak((w) => [...w, q.topic]);
 

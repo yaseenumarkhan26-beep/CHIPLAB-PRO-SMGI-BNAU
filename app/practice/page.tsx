@@ -1,4 +1,5 @@
 "use client";
+import { playSound } from "@/lib/sound";
 import { useState } from "react";
 import { practiceCases } from "@/data/practiceCases";
 
@@ -33,8 +34,7 @@ export default function PracticePage() {
     resetCase();
   }
 
-  function submitGuess() {
-    if (guess) setChecked(true);
+  function submitGuess() { if (guess) { setChecked(true); playSound(guess === c.faultAnswer ? "success" : "error"); }
   }
 
   const reading = tp ? tp[mode] : "";

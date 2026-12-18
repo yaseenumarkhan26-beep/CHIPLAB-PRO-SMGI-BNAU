@@ -1,4 +1,5 @@
 "use client";
+import { playSound } from "@/lib/sound";
 
 import { useEffect, useMemo, useState } from "react";
 import { chapters } from "@/data/chapters";
@@ -43,6 +44,7 @@ function TeacherInner() {
   );
 
   async function markComplete(id: number) {
+    playSound("complete");
     const { error } = await supabase
       .from("lesson_progress")
       .upsert({ lesson_id: String(id) });
