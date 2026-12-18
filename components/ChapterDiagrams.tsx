@@ -357,3 +357,239 @@ export function Ch10Diagram() {
     </svg>
   );
 }
+
+export function Ch11Diagram() {
+  return (
+    <svg viewBox="0 0 500 300" width="100%">
+      <text x="250" y="22" fill="#27d8e8" fontSize="14" textAnchor="middle" fontWeight="bold">Clock · Reset · Boot Sequence</text>
+      {/* 32.768 kHz */}
+      <rect x="20" y="50" width="140" height="60" rx="6" fill="#07111f" stroke="#73e6a5" strokeWidth="2"/>
+      <text x="90" y="75" fill="#73e6a5" fontSize="11" textAnchor="middle">32.768 kHz</text>
+      <text x="90" y="92" fill="#9bb0c4" fontSize="9" textAnchor="middle">RTC Clock</text>
+      <text x="90" y="105" fill="#9bb0c4" fontSize="9" textAnchor="middle">(always-on)</text>
+      {/* 19.2 MHz */}
+      <rect x="180" y="50" width="140" height="60" rx="6" fill="#07111f" stroke="#27d8e8" strokeWidth="2"/>
+      <text x="250" y="75" fill="#27d8e8" fontSize="11" textAnchor="middle">19.2 / 38.4 MHz</text>
+      <text x="250" y="92" fill="#9bb0c4" fontSize="9" textAnchor="middle">Main XO Crystal</text>
+      <text x="250" y="105" fill="#9bb0c4" fontSize="9" textAnchor="middle">→ CPU clock</text>
+      {/* PLL */}
+      <rect x="340" y="50" width="140" height="60" rx="6" fill="#07111f" stroke="#ff5db1" strokeWidth="2"/>
+      <text x="410" y="75" fill="#ff5db1" fontSize="11" textAnchor="middle">PLL</text>
+      <text x="410" y="92" fill="#9bb0c4" fontSize="9" textAnchor="middle">Multiply ×100</text>
+      <text x="410" y="105" fill="#9bb0c4" fontSize="9" textAnchor="middle">→ 1.8 GHz</text>
+      <line x1="160" y1="80" x2="180" y2="80" stroke="#24415a" strokeWidth="1.5"/>
+      <line x1="320" y1="80" x2="340" y2="80" stroke="#24415a" strokeWidth="1.5"/>
+
+      {/* Reset */}
+      <rect x="20" y="130" width="460" height="35" rx="6" fill="#07111f" stroke="#ffb0c8" strokeWidth="1.5"/>
+      <text x="250" y="153" fill="#ffb0c8" fontSize="11" textAnchor="middle">POR (Power-On Reset) — active low → high = CPU start</text>
+
+      {/* Boot sequence */}
+      <text x="250" y="195" fill="#27d8e8" fontSize="12" textAnchor="middle" fontWeight="bold">Boot Sequence</text>
+      {[
+        { x: 50, l: "PBL", s: "ROM" },
+        { x: 145, l: "XBL", s: "DRAM" },
+        { x: 240, l: "ABL", s: "Boot load" },
+        { x: 335, l: "Kernel", s: "Linux" },
+        { x: 430, l: "Android", s: "OS" },
+      ].map((b, i) => (
+        <g key={i}>
+          <rect x={b.x - 40} y="215" width="80" height="45" rx="6" fill="#07111f" stroke="#27d8e8" strokeWidth="1.5"/>
+          <text x={b.x} y="235" fill="#27d8e8" fontSize="11" textAnchor="middle">{b.l}</text>
+          <text x={b.x} y="250" fill="#9bb0c4" fontSize="9" textAnchor="middle">{b.s}</text>
+          {i < 4 && (
+            <line x1={b.x + 40} y1="237" x2={b.x + 55} y2="237" stroke="#73e6a5" strokeWidth="2"/>
+          )}
+        </g>
+      ))}
+      <text x="250" y="285" fill="#ffb0c8" fontSize="10" textAnchor="middle">UART log: PBL Start → DDR training → Storage → Kernel</text>
+    </svg>
+  );
+}
+
+export function Ch12Diagram() {
+  return (
+    <svg viewBox="0 0 500 320" width="100%">
+      <text x="250" y="22" fill="#27d8e8" fontSize="14" textAnchor="middle" fontWeight="bold">Communication Buses</text>
+
+      {/* I2C */}
+      <rect x="20" y="50" width="220" height="105" rx="8" fill="#07111f" stroke="#27d8e8" strokeWidth="2"/>
+      <text x="130" y="72" fill="#27d8e8" fontSize="12" textAnchor="middle" fontWeight="bold">I2C / SPMI</text>
+      <line x1="40" y1="95" x2="220" y2="95" stroke="#eef7ff" strokeWidth="2"/>
+      <line x1="40" y1="115" x2="220" y2="115" stroke="#73e6a5" strokeWidth="2"/>
+      <text x="230" y="98" fill="#eef7ff" fontSize="10">SDA</text>
+      <text x="230" y="118" fill="#73e6a5" fontSize="10">SCL</text>
+      <text x="130" y="145" fill="#9bb0c4" fontSize="9" textAnchor="middle">2-wire · pull-up resistors · 1.8V · CPU↔PMIC</text>
+
+      {/* SPI */}
+      <rect x="260" y="50" width="220" height="105" rx="8" fill="#07111f" stroke="#ff5db1" strokeWidth="2"/>
+      <text x="370" y="72" fill="#ff5db1" fontSize="12" textAnchor="middle" fontWeight="bold">SPI</text>
+      {["MOSI", "MISO", "CLK", "CS"].map((s, i) => (
+        <g key={s}>
+          <line x1="280" y1={90 + i * 14} x2="440" y2={90 + i * 14} stroke="#ffb0c8" strokeWidth="1.5"/>
+          <text x="275" y={93 + i * 14} fill="#ffb0c8" fontSize="9">{s}</text>
+        </g>
+      ))}
+      <text x="370" y="145" fill="#9bb0c4" fontSize="9" textAnchor="middle">4-wire · fast · touch/sensor</text>
+
+      {/* UART */}
+      <rect x="20" y="175" width="220" height="115" rx="8" fill="#07111f" stroke="#73e6a5" strokeWidth="2"/>
+      <text x="130" y="197" fill="#73e6a5" fontSize="12" textAnchor="middle" fontWeight="bold">UART (Boot Logs)</text>
+      <line x1="40" y1="225" x2="220" y2="225" stroke="#73e6a5" strokeWidth="2"/>
+      <text x="230" y="228" fill="#73e6a5" fontSize="10">TX</text>
+      <line x1="40" y1="245" x2="220" y2="245" stroke="#eef7ff" strokeWidth="2"/>
+      <text x="230" y="248" fill="#eef7ff" fontSize="10">RX</text>
+      <line x1="40" y1="265" x2="220" y2="265" stroke="#9bb0c4" strokeWidth="2"/>
+      <text x="230" y="268" fill="#9bb0c4" fontSize="10">GND</text>
+      <text x="130" y="285" fill="#9bb0c4" fontSize="9" textAnchor="middle">Baud 1152000 · adapter RX→board TX · VCC नहीं</text>
+
+      {/* MIPI */}
+      <rect x="260" y="175" width="220" height="115" rx="8" fill="#07111f" stroke="#ffb0c8" strokeWidth="2"/>
+      <text x="370" y="197" fill="#ffb0c8" fontSize="12" textAnchor="middle" fontWeight="bold">MIPI (Differential)</text>
+      {[
+        { y: 225, l: "DSI → Display" },
+        { y: 245, l: "CSI → Camera" },
+        { y: 265, l: "M-PHY → UFS" },
+      ].map((r) => (
+        <g key={r.l}>
+          <line x1="280" y1={r.y - 5} x2="440" y2={r.y - 5} stroke="#27d8e8" strokeWidth="1.5"/>
+          <line x1="280" y1={r.y + 5} x2="440" y2={r.y + 5} stroke="#ff5db1" strokeWidth="1.5"/>
+          <text x="370" y={r.y + 20} fill="#9bb0c4" fontSize="9" textAnchor="middle">{r.l}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+export function Ch13Diagram() {
+  return (
+    <svg viewBox="0 0 500 280" width="100%">
+      <text x="250" y="22" fill="#27d8e8" fontSize="14" textAnchor="middle" fontWeight="bold">Schematic Reading</text>
+
+      {/* VBUS path */}
+      <rect x="20" y="50" width="80" height="50" rx="6" fill="#07111f" stroke="#ff5db1" strokeWidth="2"/>
+      <text x="60" y="75" fill="#ff5db1" fontSize="11" textAnchor="middle">USB Port</text>
+      <text x="60" y="90" fill="#9bb0c4" fontSize="9" textAnchor="middle">J1</text>
+
+      <line x1="100" y1="75" x2="140" y2="75" stroke="#27d8e8" strokeWidth="2"/>
+      <text x="120" y="68" fill="#27d8e8" fontSize="9" textAnchor="middle">VBUS</text>
+
+      <rect x="140" y="62" width="55" height="26" rx="4" fill="#07111f" stroke="#ffb0c8"/>
+      <text x="167" y="80" fill="#ffb0c8" fontSize="10" textAnchor="middle">F1 Fuse</text>
+
+      <line x1="195" y1="75" x2="235" y2="75" stroke="#27d8e8" strokeWidth="2"/>
+      <text x="215" y="68" fill="#27d8e8" fontSize="9" textAnchor="middle">VCHG</text>
+
+      <rect x="235" y="55" width="120" height="90" rx="8" fill="#07111f" stroke="#ff5db1" strokeWidth="2"/>
+      <text x="295" y="80" fill="#ff5db1" fontSize="12" textAnchor="middle">U1 Charging IC</text>
+      <text x="255" y="100" fill="#eef7ff" fontSize="10">pin 1 VIN</text>
+      <text x="255" y="115" fill="#eef7ff" fontSize="10">pin 4 VBAT</text>
+      <text x="255" y="130" fill="#eef7ff" fontSize="10">pin 8 GND</text>
+
+      {/* Test Points */}
+      <circle cx="120" cy="75" r="4" fill="#73e6a5"/>
+      <text x="120" y="105" fill="#73e6a5" fontSize="9" textAnchor="middle">TP_VBUS</text>
+
+      <circle cx="215" cy="75" r="4" fill="#73e6a5"/>
+      <text x="215" y="105" fill="#73e6a5" fontSize="9" textAnchor="middle">TP_VCHG</text>
+
+      <circle cx="295" cy="155" r="4" fill="#73e6a5"/>
+      <text x="295" y="175" fill="#73e6a5" fontSize="9" textAnchor="middle">TP_VBAT</text>
+
+      {/* Net labels */}
+      <text x="400" y="100" fill="#27d8e8" fontSize="11" textAnchor="middle">Net Names (Same = Connected)</text>
+      <text x="400" y="125" fill="#9bb0c4" fontSize="10" textAnchor="middle">Android: VBUS, VPH_PWR, VREG_Lx</text>
+      <text x="400" y="145" fill="#9bb0c4" fontSize="10" textAnchor="middle">iPhone: PP_VDD_MAIN, PP1V8, PP_BATT_VCC</text>
+
+      <text x="250" y="215" fill="#73e6a5" fontSize="11" textAnchor="middle">Trace: Schematic → Boardview → Datasheet → Multimeter</text>
+      <text x="250" y="240" fill="#9bb0c4" fontSize="10" textAnchor="middle">Designators: R(resistor) C(cap) L(coil) D(diode) Q(transistor)</text>
+      <text x="250" y="260" fill="#9bb0c4" fontSize="10" textAnchor="middle">U(IC) TP(test point) J(connector) F(fuse)</text>
+    </svg>
+  );
+}
+
+export function Ch14Diagram() {
+  return (
+    <svg viewBox="0 0 500 300" width="100%">
+      <text x="250" y="22" fill="#27d8e8" fontSize="14" textAnchor="middle" fontWeight="bold">Boardview (Physical PCB)</text>
+      <rect x="40" y="45" width="200" height="220" rx="12" fill="#0b2236" stroke="#27d8e8" strokeWidth="2"/>
+      {/* IC blocks */}
+      <rect x="60" y="65" width="60" height="50" rx="4" fill="#07111f" stroke="#ff5db1" strokeWidth="1.5"/>
+      <text x="90" y="95" fill="#ff5db1" fontSize="10" textAnchor="middle">PMIC</text>
+      <rect x="150" y="65" width="70" height="60" rx="4" fill="#07111f" stroke="#ffb0c8" strokeWidth="1.5"/>
+      <text x="185" y="100" fill="#ffb0c8" fontSize="10" textAnchor="middle">CPU+RAM</text>
+      <rect x="60" y="140" width="80" height="45" rx="4" fill="#07111f" stroke="#73e6a5" strokeWidth="1.5"/>
+      <text x="100" y="165" fill="#73e6a5" fontSize="10" textAnchor="middle">Charging IC</text>
+      <rect x="150" y="150" width="70" height="45" rx="4" fill="#07111f" stroke="#73e6a5" strokeWidth="1.5"/>
+      <text x="185" y="175" fill="#73e6a5" fontSize="10" textAnchor="middle">UFS/eMMC</text>
+      {/* TPs */}
+      <circle cx="90" cy="210" r="6" fill="#27d8e8"/>
+      <text x="90" y="235" fill="#27d8e8" fontSize="9" textAnchor="middle">TP_VBUS</text>
+      <circle cx="185" cy="210" r="6" fill="#27d8e8"/>
+      <text x="185" y="235" fill="#27d8e8" fontSize="9" textAnchor="middle">TP_VPH</text>
+      {/* Track highlights */}
+      <line x1="90" y1="130" x2="90" y2="200" stroke="#27d8e8" strokeWidth="2" strokeDasharray="3"/>
+      <text x="140" y="255" fill="#9bb0c4" fontSize="9" textAnchor="middle">Net highlighted = all connected points glow</text>
+
+      {/* Right info panel */}
+      <rect x="260" y="45" width="220" height="220" rx="8" fill="#07111f" stroke="#ff5db1" strokeWidth="2"/>
+      <text x="370" y="70" fill="#ff5db1" fontSize="12" textAnchor="middle" fontWeight="bold">Boardview Features</text>
+      {[
+        "• Net highlight (VBUS, VPH_PWR)",
+        "• Component search (C1234)",
+        "• IC search (PM660)",
+        "• Test Point locate",
+        "• Via layer view",
+        "• Ground plane map",
+        "• Actual track path",
+      ].map((s, i) => (
+        <text key={i} x="275" y={100 + i * 22} fill="#eef7ff" fontSize="10">{s}</text>
+      ))}
+      <text x="370" y="255" fill="#73e6a5" fontSize="10" textAnchor="middle">Tools: XinZhiZao · ZXW · WUXINJI</text>
+    </svg>
+  );
+}
+
+export function Ch15Diagram() {
+  return (
+    <svg viewBox="0 0 500 340" width="100%">
+      <text x="250" y="22" fill="#27d8e8" fontSize="14" textAnchor="middle" fontWeight="bold">Dead Phone Diagnosis Flow</text>
+      {/* Step boxes */}
+      {[
+        { y: 45, n: "1", t: "Battery", v: "VBAT 3.7–4.4V?" },
+        { y: 95, n: "2", t: "VBUS", v: "5V at USB port?" },
+        { y: 145, n: "3", t: "Fuse", v: "Continuity beep?" },
+        { y: 195, n: "4", t: "VPH_PWR", v: "3.8V present?" },
+        { y: 245, n: "5", t: "PMIC Rails", v: "0.8/1.1/1.8V?" },
+      ].map((b) => (
+        <g key={b.n}>
+          <rect x="40" y={b.y} width="200" height="38" rx="6" fill="#07111f" stroke="#27d8e8" strokeWidth="1.5"/>
+          <circle cx="65" cy={b.y + 19} r="12" fill="#27d8e8"/>
+          <text x="65" y={b.y + 24} fill="#06121c" fontSize="12" textAnchor="middle" fontWeight="bold">{b.n}</text>
+          <text x="90" y={b.y + 17} fill="#27d8e8" fontSize="11">{b.t}</text>
+          <text x="90" y={b.y + 31} fill="#9bb0c4" fontSize="9">{b.v}</text>
+          {b.n !== "5" && (
+            <line x1="240" y1={b.y + 19} x2="240" y2={b.y + 38} stroke="#73e6a5" strokeWidth="2"/>
+          )}
+        </g>
+      ))}
+      <line x1="140" y1="283" x2="140" y2="300" stroke="#73e6a5" strokeWidth="2"/>
+
+      {/* Final check */}
+      <rect x="270" y="45" width="200" height="120" rx="8" fill="#07111f" stroke="#ff5db1" strokeWidth="2"/>
+      <text x="370" y="70" fill="#ff5db1" fontSize="12" textAnchor="middle" fontWeight="bold">UART Boot Log</text>
+      <text x="280" y="95" fill="#eef7ff" fontSize="10">• PBL Start → CPU alive</text>
+      <text x="280" y="112" fill="#eef7ff" fontSize="10">• DDR training → RAM init</text>
+      <text x="280" y="129" fill="#eef7ff" fontSize="10">• UFS link → Storage</text>
+      <text x="280" y="146" fill="#eef7ff" fontSize="10">• No log → CPU/clock/reset</text>
+
+      <rect x="270" y="175" width="200" height="90" rx="8" fill="#07111f" stroke="#ffb0c8" strokeWidth="2"/>
+      <text x="370" y="200" fill="#ffb0c8" fontSize="12" textAnchor="middle" fontWeight="bold">Current Test</text>
+      <text x="280" y="222" fill="#eef7ff" fontSize="10">• 0mA = no power</text>
+      <text x="280" y="238" fill="#eef7ff" fontSize="10">• High constant = short</text>
+      <text x="280" y="254" fill="#eef7ff" fontSize="10">• Spike+0 = boot attempt</text>
+
+      <text x="250" y="320" fill="#9bb0c4" fontSize="10" textAnchor="middle">Every step fail par us path ko trace karo (schematic + boardview)</text>
+    </svg>
+  );
+}

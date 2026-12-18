@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import {
   Ch1Diagram, Ch2Diagram, Ch3Diagram, Ch4Diagram, Ch5Diagram,
   Ch6Diagram, Ch7Diagram, Ch8Diagram, Ch9Diagram, Ch10Diagram,
+  Ch11Diagram, Ch12Diagram, Ch13Diagram, Ch14Diagram, Ch15Diagram,
 } from "@/components/ChapterDiagrams";
 
 export const chapterDiagramMap: Record<number, ComponentType> = {
@@ -15,4 +16,9 @@ export const chapterDiagramMap: Record<number, ComponentType> = {
   8: Ch8Diagram,
   9: Ch9Diagram,
   10: Ch10Diagram,
+  11: Ch11Diagram,
+  12: Ch12Diagram,
+  13: Ch13Diagram,
+  14: Ch14Diagram,
+  15: Ch15Diagram,
 };
