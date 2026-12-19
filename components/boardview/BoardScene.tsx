@@ -80,10 +80,12 @@ export default function BoardScene({
   selected,
   onSelect,
   exploded = false,
+  section = "All",
 }: {
   selected: string;
   onSelect: (name: string) => void;
   exploded?: boolean;
+  section?: string;
 }) {
   return (
     <div style={{ width: "100%", height: 440, background: "#061321", borderRadius: 14, overflow: "hidden" }}>
