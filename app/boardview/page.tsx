@@ -271,7 +271,6 @@ export default function BoardviewPage() {
             <strong>Common Symptoms:</strong> {componentInfo[selectedPart]?.symptoms ?? "Symptoms device aur fault ke hisaab se vary karte hain."}<br /><br />
             <small>Educational information only. Actual circuits vary by device model.</small>
           </div>
-          </div>
 
           <h3 style={{ marginTop: 18 }}>Component Search</h3>
           <input
