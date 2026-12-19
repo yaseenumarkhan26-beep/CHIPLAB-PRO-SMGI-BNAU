@@ -68,6 +68,7 @@ const sections = [
   "Charging",
   "Power",
   "Display",
+  "Backlight",
   "Audio",
   "Network / RF",
   "CPU",
@@ -144,7 +145,7 @@ export default function BoardviewPage() {
         <div className="card" style={{ background: "#061321", padding: 12, overflow: "hidden" }}>
           {mode === "3D" ? (
             <div style={{ position: "relative", height: 440, width: "100%" }}>
-              <BoardScene selected={selectedPart} onSelect={setSelectedPart} exploded={exploded} />
+              <BoardScene selected={selectedPart} onSelect={setSelectedPart} exploded={exploded} section={section} />
               <button
                 className="btn"
                 onClick={() => setExploded(v => !v)}
@@ -189,7 +190,7 @@ export default function BoardviewPage() {
                 }}
               />
 
-              {parts.map((part) => {
+              {parts.filter(part => section === "All" || part.section === section).map((part) => {
                 const active = selectedPart === part.name;
                 return (
                   <button
@@ -266,7 +267,7 @@ export default function BoardviewPage() {
               <button
                 key={item}
                 className={section === item ? "btn primary" : "btn"}
-                onClick={() => setSection(item)}
+                onClick={() => { setSection(item); setSearch(""); setSelectedPart(parts.find(p => item === "All" || p.section === item)?.name ?? ""); }}
                 style={{ fontSize: 11 }}
               >
                 {item}
