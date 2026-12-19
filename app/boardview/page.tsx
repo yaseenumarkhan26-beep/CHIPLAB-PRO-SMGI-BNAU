@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 
+import dynamic from "next/dynamic";
+
+const BoardScene = dynamic(() => import("@/components/boardview/BoardScene"), { ssr: false });
 type NetInfo = {
   id: string;
   name: string;
@@ -90,6 +93,7 @@ export default function BoardviewPage() {
   const [section, setSection] = useState("All");
   const [search, setSearch] = useState("");
   const [selectedPart, setSelectedPart] = useState("Charging IC");
+  const [exploded, setExploded] = useState(false);
 
   const net = nets.find((n) => n.id === sel) ?? nets[0];
 
@@ -138,6 +142,18 @@ export default function BoardviewPage() {
         }}
       >
         <div className="card" style={{ background: "#061321", padding: 12, overflow: "hidden" }}>
+          {mode === "3D" ? (
+            <div style={{ position: "relative", height: 440, width: "100%" }}>
+              <BoardScene selected={selectedPart} onSelect={setSelectedPart} exploded={exploded} />
+              <button
+                className="btn"
+                onClick={() => setExploded(v => !v)}
+                style={{ position: "absolute", top: 8, right: 8, zIndex: 5 }}
+              >
+                {exploded ? "Normal View" : "Exploded View"}
+              </button>
+            </div>
+          ) : (
           <div
             style={{
               perspective: 1000,
@@ -219,6 +235,7 @@ export default function BoardviewPage() {
               </span>
             </div>
           </div>
+          )}
           <p className="muted" style={{ textAlign: "center", fontSize: 12 }}>
             Component select karne ke liye board par tap karein.
           </p>
