@@ -63,6 +63,21 @@ const nets: NetInfo[] = [
   },
 ];
 
+const componentInfo: Record<string, { function: string; flow: string; symptoms: string }> = {
+  "USB Port": { function: "Charging cable aur data connection ka interface.", flow: "USB Port → Input Protection → Charging Circuit", symptoms: "Charging ya USB connection detect na hona." },
+  "Fuse": { function: "Circuit protection ka conceptual component.", flow: "Input Supply → Fuse → Charging Circuit", symptoms: "Input path interrupted ho sakta hai." },
+  "Charging IC": { function: "Charging management ko control karta hai.", flow: "USB Input → Charging Management → Battery System", symptoms: "Charging management se judi problems." },
+  "Battery Connector": { function: "Battery aur board ke beech interface.", flow: "Battery → Connector → Power Management", symptoms: "Battery connection detect na hona." },
+  "PMIC": { function: "Power management aur supply regulation.", flow: "Battery Supply → PMIC → System Power Domains", symptoms: "Power management se judi startup problems." },
+  "Display IC": { function: "Display signals ko manage karne wala circuit.", flow: "Processor → Display Interface → Display", symptoms: "Display output ya image-related problems." },
+  "Backlight Driver": { function: "Display backlight system ko manage karta hai.", flow: "Power Management → Backlight Driver → Display Backlight", symptoms: "Image ho sakti hai lekin screen illumination na ho." },
+  "Backlight Coil": { function: "Backlight circuit ka energy-storage component.", flow: "Backlight Driver → Coil → Backlight Circuit", symptoms: "Backlight performance se judi problems." },
+  "Audio IC": { function: "Audio input aur output signals manage karta hai.", flow: "Processor → Audio Circuit → Speaker / Microphone", symptoms: "Audio output ya input problems." },
+  "RF Section": { function: "Wireless communication signals ka section.", flow: "RF Circuit → Antenna Interface", symptoms: "Network ya wireless connectivity problems." },
+  "CPU": { function: "Device ka main processing unit.", flow: "CPU ↔ Memory ↔ System Peripherals", symptoms: "System processing ya startup instability." },
+  "RAM": { function: "Temporary working memory.", flow: "CPU ↔ RAM", symptoms: "Application ya system stability problems." },
+};
+
 const sections = [
   "All",
   "Charging",
@@ -81,6 +96,8 @@ const parts = [
   { name: "Charging IC", section: "Charging", x: 45, y: 35 },
   { name: "Battery Connector", section: "Power", x: 8, y: 68 },
   { name: "PMIC", section: "Power", x: 35, y: 68 },
+  { name: "Backlight Driver", section: "Backlight", x: 65, y: 25 },
+  { name: "Backlight Coil", section: "Backlight", x: 65, y: 40 },
   { name: "Display IC", section: "Display", x: 70, y: 18 },
   { name: "Audio IC", section: "Audio", x: 75, y: 42 },
   { name: "RF Section", section: "Network / RF", x: 73, y: 68 },
@@ -249,8 +266,11 @@ export default function BoardviewPage() {
             Section: {parts.find((p) => p.name === selectedPart)?.section}
           </p>
           <div className="answer" style={{ marginTop: 12 }}>
-            Ye component educational board diagram mein show kiya gaya hai.
-            Real placement aur connections phone model ke according different hote hain.
+            <strong>Function:</strong> {componentInfo[selectedPart]?.function ?? "Educational component overview."}<br /><br />
+            <strong>Conceptual Flow:</strong> {componentInfo[selectedPart]?.flow ?? "Model-dependent connection flow."}<br /><br />
+            <strong>Common Symptoms:</strong> {componentInfo[selectedPart]?.symptoms ?? "Symptoms device aur fault ke hisaab se vary karte hain."}<br /><br />
+            <small>Educational information only. Actual circuits vary by device model.</small>
+          </div>
           </div>
 
           <h3 style={{ marginTop: 18 }}>Component Search</h3>
