@@ -169,10 +169,10 @@ export default function BoardviewPage() {
                 background: "linear-gradient(145deg,#123c42,#09202c 65%,#071522)",
                 border: "2px solid #27d8e8",
                 borderRadius: 18,
-                boxShadow: mode === "3D"
+                boxShadow: false
                   ? "12px 20px 25px #0009, inset 0 0 25px #27d8e822"
                   : "inset 0 0 20px #27d8e822",
-                transform: mode === "3D"
+                transform: false
                   ? "rotateX(48deg) rotateZ(-12deg) scale(.88)"
                   : "none",
                 transformStyle: "preserve-3d",
